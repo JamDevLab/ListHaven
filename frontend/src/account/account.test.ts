@@ -142,6 +142,16 @@ describe('start with a stored account', () => {
     expect(await listNames(a)).toEqual(['Home'])
   })
 
+  it('401 from a server without accounts (new database): offers the setup, local data stays', async () => {
+    const a = makeApp()
+    await withUnsentChanges(a, anna)
+    a.server.setupNeeded = true
+    await a.account.startUp()
+    expect(a.account.state).toEqual({ kind: 'setup' })
+    expect(await listNames(a)).toEqual(['Home'])
+    expect(await storedAccount(a)).toBe('u1')
+  })
+
   it('401: signed out, local data stays and the account stays stored', async () => {
     const a = makeApp()
     await withUnsentChanges(a, anna)

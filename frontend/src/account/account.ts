@@ -158,8 +158,9 @@ export function createAccount({ db, sync, api, confirm, reload, beforeSignOut, s
   async function startUp() {
     const stored = await resume()
     let me: Me
+    let info: Awaited<ReturnType<typeof api.serverInfo>> | null = null
     try {
-      const info = await api.serverInfo().catch((e) => {
+      info = await api.serverInfo().catch((e) => {
         if (!stored) throw e
         return null // with an account, me() below decides between offline and signed out
       })
@@ -171,8 +172,9 @@ export function createAccount({ db, sync, api, confirm, reload, beforeSignOut, s
       if (!stored) return setState(info!.needed ? { kind: 'setup' } : { kind: 'signedOut' })
       me = await api.me()
     } catch (e) {
-      // 401 keeps the local data: it belongs to the stored account.
-      return setState(stored && e instanceof ApiError && e.status === 401 ? { kind: 'signedOut' } : { kind: 'noServer' })
+      if (!(stored && e instanceof ApiError && e.status === 401)) return setState({ kind: 'noServer' })
+      // 401 keeps the local data: it belongs to the stored account. A server with a new database knows no account at all.
+      return setState(info?.needed ? { kind: 'setup' } : { kind: 'signedOut' })
     }
     await afterSignIn(me)
   }
