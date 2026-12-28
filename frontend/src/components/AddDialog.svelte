@@ -68,8 +68,8 @@
   let picking = $state(false)
 
   // Closing asks when something was entered; what the dialog was opened with does not count.
-  const entered = () => JSON.stringify([title.trim(), icon, starred, attrs, dueDate, dueTime, rrule, note.trim()])
-  let untouched = untrack(entered)
+  const entered = (name = title) => JSON.stringify([name.trim(), icon, starred, attrs, dueDate, dueTime, rrule, note.trim()])
+  let untouched = untrack(() => entered())
 
   // "Zahnarzt morgen 16 Uhr": the date in the title, unless one was picked or the found one was turned down.
   let refused = $state('')
@@ -198,29 +198,38 @@
     if (chosenTags.length) typed.tags = chosenTags
     if (members.length > 1 && attrs.assignee) typed.assignee = attrs.assignee
     if (attrs.photo && photosOn) typed.photo = $state.snapshot(attrs.photo) // the database cannot store Svelte's proxy
-    // Shopping: "1/2 kg Mehl" fills quantity and unit unless they were set in the form.
-    if (fields.some((f) => f.key === 'quantity') && typed.quantity === undefined && (await quantityFromTitle(db))) {
-      const units = fields.find((f) => f.key === 'unit')?.options ?? []
-      const parsed = parseLeadingQuantity(name, units)
-      name = parsed.title
-      if (parsed.quantity !== undefined) typed.quantity = parsed.quantity
-      if (parsed.unit && typed.unit === undefined) typed.unit = parsed.unit
+    // Emptied before anything is saved: what is typed right after Enter is the next task.
+    const entry = title
+    const said = !!spoken
+    title = ''
+    let id: string | null = null
+    try {
+      // Shopping: "1/2 kg Mehl" fills quantity and unit unless they were set in the form.
+      if (fields.some((f) => f.key === 'quantity') && typed.quantity === undefined && (await quantityFromTitle(db))) {
+        const units = fields.find((f) => f.key === 'unit')?.options ?? []
+        const parsed = parseLeadingQuantity(name, units)
+        name = parsed.title
+        if (parsed.quantity !== undefined) typed.quantity = parsed.quantity
+        if (parsed.unit && typed.unit === undefined) typed.unit = parsed.unit
+      }
+      id = await addItem(name, typed, icon, {
+        ...(note.trim() && { note: note.trim() }),
+        ...(due.date && { dueDate: due.date, ...(due.time && { dueTime: due.time }), ...('rrule' in due && due.rrule && { rrule: due.rrule }) }),
+      })
+    } finally {
+      if (id === null && !title) title = entry
     }
-    const id = await addItem(name, typed, icon, {
-      ...(note.trim() && { note: note.trim() }),
-      ...(due.date && { dueDate: due.date, ...(due.time && { dueTime: due.time }), ...('rrule' in due && due.rrule && { rrule: due.rrule }) }),
-    })
     if (id === null) return
-    if (spoken) void needReminders()
+    if (said) void needReminders()
     if (starred) await tasks.setStar(id, true)
     if (onadded) return onadded()
     if (settings.addStaysOpen === 'off') return onclose()
-    title = note = dueDate = dueTime = ''
+    note = dueDate = dueTime = ''
     icon = rrule = undefined
     starred = false
     attrs = mine()
     refused = ''
-    untouched = entered()
+    untouched = entered('')
     document.getElementById('add-title')?.focus()
   }
 </script>
