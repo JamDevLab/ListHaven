@@ -32,6 +32,7 @@ test('closing the add dialog asks only when something was entered', async ({ pag
   await expect(page.locator('dialog')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Add task' }).first().click()
+  await expect(input).toBeFocused() // an Escape before it is open goes nowhere
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog')).toHaveCount(0)
 })
