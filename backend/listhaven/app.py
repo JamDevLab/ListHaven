@@ -14,6 +14,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from listhaven.addons import Addons, router as addons_router
 from listhaven.accounts.admin import router as admin_router
 from listhaven.accounts.api import announce_setup_code, router as accounts_router
+from listhaven.accounts.oidc import from_env as oidc_from_env
+from listhaven.accounts.oidc_api import router as oidc_router
 from listhaven.accounts.ratelimit import RateLimiter
 from listhaven.accounts.store import has_password_user
 from listhaven.caldav import register as register_caldav
@@ -79,11 +81,13 @@ def create_app(db_path: str | None = None, now: Callable[[], int] | None = None)
     # The app's policy, not a security boundary: data without an account never leaves the device anyway.
     app.state.require_login = os.environ.get("LISTHAVEN_REQUIRE_LOGIN", "").strip().lower() not in ("0", "false", "no", "off")
     app.state.open_registration = os.environ.get("LISTHAVEN_OPEN_REGISTRATION", "").strip().lower() in ("1", "true", "yes")
+    app.state.oidc = oidc_from_env()
     app.state.addons = Addons(app)
     app.state.addons.load()
     if app.state.setup_code:
         announce_setup_code(app.state.setup_code)
     app.include_router(accounts_router, prefix="/api/v1")
+    app.include_router(oidc_router, prefix="/api/v1")
     app.include_router(admin_router, prefix="/api/v1")
     app.include_router(sharing_router, prefix="/api/v1")
     app.include_router(reminders_router, prefix="/api/v1")

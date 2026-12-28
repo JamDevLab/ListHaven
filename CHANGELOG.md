@@ -8,6 +8,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Sign in through your own OpenID Connect provider (Authentik, Authelia, Keycloak and others), in the browser and in the Android app. Everyone links their own account; new people come in with an invite, or automatically if the server allows it. Passwords keep working.
 - Paste several entries at once, one per line: when creating a list, from the menu of a list, or straight into the add field. A preview shows what was recognized and lets you leave lines out. Bullets and numbering are removed, links go into the "Link" field, and "Undo" takes all of them back.
 - A menu on every task when you use a mouse (three dots beside the star): move to the top, set the date, add a subtask, indent or outdent, delete, or move to another list. While it is open, the Delete key deletes the task.
 - With the mouse, pull a task a little to the right to make it a subtask of the task above, and to the left to undo that.
@@ -28,6 +29,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 
 - The scrollbar on a computer is narrow and follows the light or dark theme.
+- The Docker image uses Python 3.15 and Node 26; all other dependencies are up to date.
 
 ## [0.7.0] - 2026-12-28
 

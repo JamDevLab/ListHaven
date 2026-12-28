@@ -20,6 +20,8 @@ export interface Me extends Person {
   id: string
   handle: string
   isAdmin: boolean
+  /** Only on a server with an OpenID Connect provider. */
+  oidc?: { linked: boolean; hasPassword: boolean }
   /** Only in the app: the device token of the new session (answer to `X-ListHaven-Token: 1`). */
   token?: string
 }
@@ -118,11 +120,16 @@ export function createAccountApi(send: typeof fetch = (...a) => fetch(...a)) {
     /** The server's version, for the app's "new version" note. */
     health: () => call<{ status: string; version: string }>('GET', '/health'),
     /** Whether the server still waits for its first account, and whether it allows use without one. */
-    serverInfo: () => call<{ needed: boolean; requireLogin: boolean; openRegistration: boolean }>('GET', '/auth/setup'),
+    serverInfo: () => call<{ needed: boolean; requireLogin: boolean; openRegistration: boolean; oidc?: string | null }>('GET', '/auth/setup'),
     me: () => call<Me>('GET', '/me'),
     setup: (body: { code: string; handle: string; displayName: string; password: string }) => call<Me>('POST', '/auth/setup', body),
     login: (body: { handle: string; password: string }) => call<Me>('POST', '/auth/login', body),
     register: (body: { token: string; handle: string; displayName: string; password: string }) => call<Me>('POST', '/auth/register', body),
+    /** The provider's address to open; `challenge` is the SHA-256 of the verifier that `oidcFinish` needs. */
+    oidcStart: (body: { challenge: string; invite?: string }) => call<{ url: string }>('POST', '/auth/oidc/start', body),
+    oidcLink: (body: { challenge: string; password: string }) => call<{ url: string }>('POST', '/me/oidc', body),
+    oidcFinish: (body: { code: string; verifier: string }) => call<Me>('POST', '/auth/oidc/finish', body),
+    oidcUnlink: (password: string) => call<void>('POST', '/me/oidc/unlink', { password }),
     logout: () => call<void>('POST', '/auth/logout'),
     /** Ends every other session of the account. */
     changePassword: (body: { currentPassword: string; newPassword: string }) => call<void>('POST', '/me/password', body),

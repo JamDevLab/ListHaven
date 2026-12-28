@@ -35,6 +35,7 @@ ListHaven is an app for tasks and shopping lists that you host yourself. Every d
 - **Across all lists:** Today shows what is overdue, due today and due in the next 7 days. Search finds titles and notes, also offline, and can be narrowed to a list or to tags.
 - **Sharing:** invite links per list, with editors and viewers. Changes show on other devices within about a second.
 - **Reminders:** a task rings when it is due (at 9:00 if it has no time) and again every day until it is ticked or moved. They come as local notifications in the Android app (also offline), Web Push in the browser, ntfy, or a webhook (e.g. Gotify).
+- **Sign-in:** name and password, or your own OpenID Connect provider such as Authentik, Authelia or Keycloak.
 - **Android extras:** share text or a link from another app into a list. With an account the app also syncs while it is closed, so a reminder set on the PC rings on the phone. Android decides when that happens, at best every 15 minutes.
 - **Android widgets:** Today or one list on the home screen, to tick off there, and a button for a new task. All three can be resized.
 - **Calendar:** due tasks of all lists by month or week. The Android app can also show them in the phone's calendar app.
@@ -127,6 +128,9 @@ Set these under `environment` in `docker-compose.yml`. The [docker-compose.yml o
 | `LISTHAVEN_BACKUP_DIR` | `/data/backups` | Folder for the automatic backups |
 | `LISTHAVEN_PHOTO_QUOTA_MB` | `500` | Room for photos per account in MB; `0` allows none |
 | `LISTHAVEN_OPEN_REGISTRATION` | `0` | `1`: list links may create a limited number of accounts |
+| `LISTHAVEN_OIDC_ISSUER`, `LISTHAVEN_OIDC_CLIENT_ID`, `LISTHAVEN_OIDC_CLIENT_SECRET` | empty | Sign in through your own OpenID Connect provider ([setup](docs/server.md#accounts)); also needs `LISTHAVEN_PUBLIC_URL` |
+| `LISTHAVEN_OIDC_NAME` | `OpenID Connect` | Name of the provider on the button |
+| `LISTHAVEN_OIDC_AUTO_CREATE` | `0` | `1`: everyone who can sign in at the provider gets an account |
 | `LISTHAVEN_PROXY_IPS` | this machine and Docker networks | Address of a reverse proxy that runs elsewhere (without the compose file of this repository: `FORWARDED_ALLOW_IPS`) |
 | `LISTHAVEN_VAPID_SUBJECT` | placeholder | Contact for push services (`mailto:` or `https:`) |
 | `LISTHAVEN_DOMAIN` | `localhost` | Domain for the included Caddy (`--profile caddy`) |

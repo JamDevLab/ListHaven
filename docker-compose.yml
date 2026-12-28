@@ -26,6 +26,12 @@ services:
       LISTHAVEN_PHOTO_QUOTA_MB: "${LISTHAVEN_PHOTO_QUOTA_MB:-500}"
       # Address your devices use (https://lists.example.org): links and buttons in ntfy reminders. Empty: plain messages.
       LISTHAVEN_PUBLIC_URL: "${LISTHAVEN_PUBLIC_URL:-}"
+      # Sign in through your own OpenID Connect provider; needs LISTHAVEN_PUBLIC_URL too (docs/server.md, Accounts).
+      LISTHAVEN_OIDC_ISSUER: "${LISTHAVEN_OIDC_ISSUER:-}"
+      LISTHAVEN_OIDC_CLIENT_ID: "${LISTHAVEN_OIDC_CLIENT_ID:-}"
+      LISTHAVEN_OIDC_CLIENT_SECRET: "${LISTHAVEN_OIDC_CLIENT_SECRET:-}"
+      LISTHAVEN_OIDC_NAME: "${LISTHAVEN_OIDC_NAME:-}"
+      LISTHAVEN_OIDC_AUTO_CREATE: "${LISTHAVEN_OIDC_AUTO_CREATE:-0}"
       # Contact for push services (VAPID "sub" claim), a mailto: or https: address. The default is a placeholder.
       LISTHAVEN_VAPID_SUBJECT: "${LISTHAVEN_VAPID_SUBJECT:-mailto:admin@localhost}"
       # Your time zone: CalDAV apps may send due times in UTC; they are stored as wall-clock time in this zone.

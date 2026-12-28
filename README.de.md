@@ -35,6 +35,7 @@ ListHaven ist eine App für Aufgaben und Einkaufslisten, die du selbst hostest. 
 - **Über alle Listen:** „Heute“ zeigt Überfälliges, Heutiges und die nächsten 7 Tage. Die Suche findet Titel und Notizen, auch offline, und lässt sich auf eine Liste oder auf Tags eingrenzen.
 - **Teilen:** Einladungslinks pro Liste, mit Bearbeitern und Betrachtern. Änderungen erscheinen auf anderen Geräten in etwa einer Sekunde.
 - **Erinnerungen:** Eine Aufgabe klingelt, wenn sie fällig ist (ohne Uhrzeit um 9:00), und danach jeden Tag wieder, bis sie abgehakt oder verschoben ist. Sie kommen als lokale Benachrichtigungen in der Android-App (auch offline), Web Push im Browser, ntfy oder ein Webhook (z. B. Gotify).
+- **Anmeldung:** Name und Passwort oder dein eigener OpenID-Connect-Anbieter wie Authentik, Authelia oder Keycloak.
 - **Extras unter Android:** Text oder einen Link aus einer anderen App in eine Liste teilen. Mit Konto gleicht sich die App auch ab, wenn sie geschlossen ist. So klingelt eine Erinnerung vom PC auch am Handy. Wann das passiert, entscheidet Android, frühestens alle 15 Minuten.
 - **Widgets unter Android:** Heute oder eine Liste auf dem Startbildschirm, dort auch zum Abhaken, und ein Knopf für eine neue Aufgabe. Alle drei lassen sich in der Größe ändern.
 - **Kalender:** fällige Aufgaben aller Listen nach Monat oder Woche. Die Android-App zeigt sie auf Wunsch auch in der Kalender-App des Handys.
@@ -127,6 +128,9 @@ Unter `environment` in der `docker-compose.yml` setzen. Die [docker-compose.yml 
 | `LISTHAVEN_BACKUP_DIR` | `/data/backups` | Ordner für die automatischen Backups |
 | `LISTHAVEN_PHOTO_QUOTA_MB` | `500` | Platz für Fotos je Konto in MB; `0` erlaubt keine |
 | `LISTHAVEN_OPEN_REGISTRATION` | `0` | `1`: Listen-Links dürfen eine begrenzte Zahl Konten anlegen |
+| `LISTHAVEN_OIDC_ISSUER`, `LISTHAVEN_OIDC_CLIENT_ID`, `LISTHAVEN_OIDC_CLIENT_SECRET` | leer | Anmeldung über deinen eigenen OpenID-Connect-Anbieter ([Einrichtung](docs/server.de.md#konten)); braucht auch `LISTHAVEN_PUBLIC_URL` |
+| `LISTHAVEN_OIDC_NAME` | `OpenID Connect` | Name des Anbieters auf dem Knopf |
+| `LISTHAVEN_OIDC_AUTO_CREATE` | `0` | `1`: Wer sich beim Anbieter anmelden kann, bekommt ein Konto |
 | `LISTHAVEN_PROXY_IPS` | dieser Rechner und Docker-Netze | Adresse eines Reverse Proxys, der woanders läuft (ohne die Compose-Datei dieses Repositorys: `FORWARDED_ALLOW_IPS`) |
 | `LISTHAVEN_VAPID_SUBJECT` | Platzhalter | Kontakt für Push-Dienste (`mailto:` oder `https:`) |
 | `LISTHAVEN_DOMAIN` | `localhost` | Domain für das mitgelieferte Caddy (`--profile caddy`) |

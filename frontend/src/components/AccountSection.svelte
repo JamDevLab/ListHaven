@@ -8,6 +8,7 @@
   import { language, t } from '../i18n/i18n'
   import Avatar from './Avatar.svelte'
   import AvatarDialog from './AvatarDialog.svelte'
+  import OidcButton from './OidcButton.svelte'
   import PasswordField from './PasswordField.svelte'
 
   const acct = $derived(accountState())
@@ -79,6 +80,7 @@
       {#if error}<p class="err" role="alert">{t(`account.error.${error}`)}</p>{/if}
       <button class="btn" disabled={busy}>{t('account.signIn')}</button>
     </form>
+    <OidcButton />
     <details>
       <summary>{t('account.forgot')}</summary>
       <p>{t('account.forgotAdmin')}</p>

@@ -30,9 +30,11 @@ const side: WidgetSide = {
 }
 
 export async function startWidgets(): Promise<void> {
-  // A tap in a widget or on a notification opens the app with https://localhost/#/list/… (Capacitor keeps the event until someone listens).
+  // A tap in a widget or on a notification opens the app with https://localhost/#/list/… (Capacitor keeps the event until someone listens);
+  // the browser comes back from the sign-in provider with de.jamdevlab.listhaven://oidc/<code>.
   await App.addListener('appUrlOpen', ({ url }) => {
-    const hash = url.startsWith(`${location.origin}/#`) ? url.slice(url.indexOf('#')) : ''
+    const signIn = /^de\.jamdevlab\.listhaven:\/\/(oidc\/[\w-]+)$/.exec(url)
+    const hash = signIn ? `#/${signIn[1]}` : url.startsWith(`${location.origin}/#`) ? url.slice(url.indexOf('#')) : ''
     if (!hash) return
     const to = parseRoute(hash)
     route.go(to)

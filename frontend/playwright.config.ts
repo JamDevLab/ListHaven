@@ -30,9 +30,10 @@ export default defineConfig({
   ],
   webServer: [
     {
-      // The built app served by a real backend (with its security headers) and a fresh database for every run; the sync test reads the setup code from its log.
+      // The built app served by a real backend (with its security headers) and a fresh database for every run; the sync test reads the setup code from its log and plays the OpenID Connect provider.
       command:
         'npm run build && mkdir -p ../.tools/e2e-server && rm -f ../.tools/e2e-server/db.sqlite* && cd ../backend && ' +
+        'LISTHAVEN_OIDC_ISSUER=http://127.0.0.1:4174 LISTHAVEN_OIDC_CLIENT_ID=lists LISTHAVEN_OIDC_CLIENT_SECRET=test LISTHAVEN_OIDC_NAME=TestID LISTHAVEN_PUBLIC_URL=http://127.0.0.1:4173 ' +
         'LISTHAVEN_REQUIRE_LOGIN=0 LISTHAVEN_STATIC=../frontend/dist LISTHAVEN_DB=../.tools/e2e-server/db.sqlite .venv/bin/uvicorn --factory listhaven.app:create_app ' +
         '--host 127.0.0.1 --port 4173 2> ../.tools/e2e-server/server.log',
       url: 'http://127.0.0.1:4173/api/v1/health',

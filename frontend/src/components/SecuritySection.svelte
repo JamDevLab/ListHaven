@@ -78,6 +78,9 @@
       {/each}
     </ul>
     {#if failed}<p class="err" role="alert">{t('account.error.network')}</p>{/if}
+    {#if acct.me.oidc?.hasPassword === false}
+      <p class="hint">{t('oidc.noPassword')}</p>
+    {:else}
     <form onsubmit={change}>
       <!-- Not shown: tells password managers which account the new password belongs to. -->
       <input hidden autocomplete="username" value={acct.me.handle} readonly />
@@ -86,6 +89,7 @@
       <button class="btn" disabled={busy}>{t('security.change')}</button>
     </form>
     <p class="hint">{t('security.changeHint')}</p>
+    {/if}
     {#if result}<p class={result.ok ? 'hint' : 'err'} role={result.ok ? 'status' : 'alert'}>{result.text}</p>{/if}
   </section>
 {/if}

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { expect, test, type Page } from '@playwright/test'
 import { cameraPhoto, drag } from './helpers.js'
 
@@ -437,6 +438,55 @@ test('a photo reaches another device: preview at once, large photo when opened',
   await expect(clear).toBeEnabled()
   await clear.click()
   await expect(clear).toBeDisabled()
+})
+
+test('an account linked with a sign-in provider needs no password; an unlinked person does not get in', async ({ browser }) => {
+  // A provider that asks nothing: everyone who comes along is `person`.
+  let person = 'p1'
+  let nonce = ''
+  const issuer = 'http://127.0.0.1:4174'
+  const provider = createServer((req, res) => {
+    const url = new URL(req.url!, issuer)
+    const json = (body: unknown) => res.setHeader('content-type', 'application/json').end(JSON.stringify(body))
+    if (url.pathname.startsWith('/.well-known')) return json({ issuer, authorization_endpoint: `${issuer}/auth`, token_endpoint: `${issuer}/token` })
+    if (url.pathname === '/token') {
+      const claims = { iss: issuer, aud: 'lists', sub: person, nonce, exp: Date.now() / 1000 + 60, preferred_username: 'x' }
+      return json({ id_token: `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.` })
+    }
+    nonce = url.searchParams.get('nonce')!
+    res.writeHead(302, { location: `${url.searchParams.get('redirect_uri')}?code=c&state=${url.searchParams.get('state')}` }).end()
+  })
+  await new Promise<void>((done) => provider.listen(4174, '127.0.0.1', done))
+  try {
+    const a = await (await browser.newContext()).newPage()
+    await a.goto('/#/settings/account')
+    await a.getByLabel('Name', { exact: true }).fill('alex')
+    await a.getByLabel('Password', { exact: true }).fill(PASSWORD)
+    await a.getByRole('button', { name: 'Sign in' }).click()
+    await a.getByRole('button', { name: 'Link', exact: true }).click()
+    await a.getByRole('dialog').getByLabel('Current password').fill(PASSWORD)
+    await a.getByRole('dialog').getByRole('button', { name: 'Link', exact: true }).click()
+    await expect(a.getByText('Linked: you can also sign in to this account with TestID.')).toBeVisible()
+
+    const b = await (await browser.newContext()).newPage()
+    await b.goto('/#/settings/account')
+    await b.getByRole('button', { name: 'Continue with TestID' }).click()
+    await expect(b.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+
+    person = 'p2'
+    const c = await (await browser.newContext()).newPage()
+    await c.goto('/#/settings/account')
+    await c.getByRole('button', { name: 'Continue with TestID' }).click()
+    await expect(c.getByRole('alert')).toContainText('No account here is linked with this sign-in.')
+
+    await a.getByRole('button', { name: 'Remove link' }).click()
+    await a.getByRole('dialog').getByLabel('Current password').fill(PASSWORD)
+    await a.getByRole('dialog').getByRole('button', { name: 'Remove link' }).click()
+    await expect(a.getByRole('button', { name: 'Link', exact: true })).toBeVisible()
+  } finally {
+    provider.closeAllConnections()
+    provider.close()
+  }
 })
 
 test('changing the password signs out the other device', async ({ browser }) => {

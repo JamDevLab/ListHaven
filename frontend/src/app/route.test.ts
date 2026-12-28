@@ -39,6 +39,7 @@ describe('pages across all lists', () => {
 describe('invite page', () => {
   it('carries the token from the invite link', () => {
     expect(formatRoute(parseRoute('#/reset/abc_-123'))).toBe('#/reset/abc_-123')
+    expect(formatRoute(parseRoute('#/oidc/abc_-123'))).toBe('#/oidc/abc_-123')
     expect(parseRoute('#/invite/abc_-123')).toEqual({ listIds: [], taskId: null, page: 'invite', token: 'abc_-123' })
     expect(formatRoute({ listIds: [], taskId: null, page: 'invite', token: 'abc_-123' })).toBe('#/invite/abc_-123')
   })

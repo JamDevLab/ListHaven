@@ -15,6 +15,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status })
 /** Fake server for the account and sync endpoints. */
 function makeServer() {
   const server = {
+    oidc: [] as Record<string, string>[], // bodies of the OpenID Connect calls
     me: null as Me | null, // who the session cookie belongs to
     setupNeeded: false,
     requireLogin: false,
@@ -32,6 +33,10 @@ function makeServer() {
       if (u.pathname === '/api/v1/auth/logout') {
         server.logouts++
         return new Response(null, { status: 204 })
+      }
+      if (u.pathname.startsWith('/api/v1/auth/oidc/')) {
+        server.oidc.push(JSON.parse(String(init?.body)))
+        return u.pathname.endsWith('/start') ? json({ url: 'https://id.example.org/auth' }) : server.me ? json(server.me) : json({ detail: 'not linked' }, 409)
       }
       if (u.pathname === '/api/v1/auth/login' && server.locked) return json({ detail: 'account locked' }, 403)
       if (u.pathname === '/api/v1/auth/login') return server.me ? json(server.me) : json({ detail: 'invalid handle or password' }, 401)
@@ -389,5 +394,30 @@ describe('members of a shared list', () => {
     a.server.offline = true
     expect(await a.account.members('L1')).toEqual([{ userId: 'u1', handle: 'anna', displayName: 'Anna', role: 'owner' }])
     expect(await a.account.members('L2')).toBeNull() // never loaded
+  })
+})
+
+describe('signing in through a provider', () => {
+  it('keeps the secret here, sends only its hash, and returns to where it began', async () => {
+    const a = makeApp()
+    expect(await a.account.oidcSignIn('#/join/abc')).toBeNull()
+    a.server.me = anna
+    expect(await a.account.oidcFinish('code1')).toEqual({ back: '#/join/abc' })
+    expect(a.account.state).toEqual({ kind: 'signedIn', me: anna })
+    const [{ challenge }, { code, verifier }] = a.server.oidc
+    expect(code).toBe('code1')
+    expect(Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))).toString('hex')).toBe(challenge)
+    expect(challenge).not.toBe(verifier)
+  })
+
+  it('takes no code that this device did not ask for, and none twice', async () => {
+    const a = makeApp()
+    a.server.me = anna
+    expect(await a.account.oidcFinish('from-someone-else')).toEqual({ error: 'oidcFailed' })
+    expect(a.server.oidc).toEqual([])
+    a.server.me = null
+    await a.account.oidcSignIn('')
+    expect(await a.account.oidcFinish('code1')).toEqual({ error: 'notLinked' })
+    expect(await a.account.oidcFinish('code1')).toEqual({ error: 'oidcFailed' })
   })
 })

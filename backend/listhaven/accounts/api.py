@@ -44,12 +44,18 @@ class RegisterBody(BaseModel):
     password: NewPassword
 
 
+class OidcLink(BaseModel):
+    linked: bool
+    hasPassword: bool
+
+
 class Me(BaseModel):
     id: str
     handle: str
     displayName: str
     isAdmin: bool
     avatar: Avatar | None = None
+    oidc: OidcLink | None = None  # only on a server with a provider
 
 
 class SignedIn(Me):
@@ -101,18 +107,20 @@ def _sign_in(request: Request, response: Response, db: sqlite3.Connection, user_
         COOKIE, token, max_age=store.SESSION_MS // 1000, httponly=True, secure=True, samesite="lax", path="/api"
     )
     wants_token = request.headers.get("x-listhaven-token") == "1"
-    return SignedIn(**_me(db, user_id).model_dump(), token=token if wants_token else None)
+    return SignedIn(**_me(request, db, user_id).model_dump(), token=token if wants_token else None)
 
 
-def _me(db: sqlite3.Connection, user_id: str) -> Me:
+def _me(request: Request, db: sqlite3.Connection, user_id: str) -> Me:
     u = store.get_user(db, user_id)
-    return Me(id=u["id"], handle=u["handle"], displayName=u["display_name"], isAdmin=bool(u["is_admin"]), avatar=read_avatar(u["avatar"]))
+    oidc = OidcLink(linked=store.has_identity(db, user_id), hasPassword=bool(u["password_hash"])) if request.app.state.oidc else None
+    return Me(oidc=oidc, id=u["id"], handle=u["handle"], displayName=u["display_name"], isAdmin=bool(u["is_admin"]), avatar=read_avatar(u["avatar"]))
 
 
 class SetupStatus(BaseModel):
     needed: bool
     requireLogin: bool
     openRegistration: bool
+    oidc: str | None  # name of the provider, for the button
 
 
 @router.get("/auth/setup")
@@ -122,6 +130,7 @@ def setup_status(request: Request) -> SetupStatus:
         needed=request.app.state.setup_code is not None,
         requireLogin=request.app.state.require_login,
         openRegistration=request.app.state.open_registration,
+        oidc=request.app.state.oidc and request.app.state.oidc.name,
     )
 
 
@@ -215,8 +224,8 @@ def reset_password(body: ResetBody, request: Request, db: sqlite3.Connection = D
 
 
 @router.get("/me", response_model_exclude_none=True)
-def me(user: str = Depends(current_user), db: sqlite3.Connection = Depends(get_db)) -> Me:
-    return _me(db, user)
+def me(request: Request, user: str = Depends(current_user), db: sqlite3.Connection = Depends(get_db)) -> Me:
+    return _me(request, db, user)
 
 
 @router.put("/me/avatar", status_code=204)

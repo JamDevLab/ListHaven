@@ -7,6 +7,7 @@
   import AccountSection from './AccountSection.svelte'
   import InvitePage from './InvitePage.svelte'
   import JoinPage from './JoinPage.svelte'
+  import OidcPage from './OidcPage.svelte'
   import ResetPage from './ResetPage.svelte'
 
   const kind = $derived(accountState().kind)
@@ -14,6 +15,8 @@
 
 {#if route.current.page === 'invite'}
   <div class="invite"><InvitePage token={route.current.token ?? ''} /></div>
+{:else if route.current.page === 'oidc'}
+  <div class="invite"><OidcPage code={route.current.token ?? ''} /></div>
 {:else if route.current.page === 'reset'}
   <div class="invite"><ResetPage token={route.current.token ?? ''} /></div>
 {:else if route.current.page === 'join'}

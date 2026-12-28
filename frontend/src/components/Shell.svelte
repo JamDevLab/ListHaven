@@ -15,6 +15,7 @@
   import InvitePage from './InvitePage.svelte'
   import JoinPage from './JoinPage.svelte'
   import OptionsPage from './OptionsPage.svelte'
+  import OidcPage from './OidcPage.svelte'
   import ResetPage from './ResetPage.svelte'
   import PullSync from './PullSync.svelte'
   import SearchPage from './SearchPage.svelte'
@@ -93,6 +94,8 @@
       <OptionsPage />
     {:else if page === 'invite'}
       <InvitePage token={route.current.token ?? ''} />
+    {:else if page === 'oidc'}
+      <OidcPage code={route.current.token ?? ''} />
     {:else if page === 'reset'}
       <ResetPage token={route.current.token ?? ''} />
     {:else if page === 'join'}

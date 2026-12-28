@@ -190,9 +190,9 @@ def test_rate_limit_applies_to_setup_code_guessing(srv):
 
 
 def test_setup_status_tells_the_app_whether_to_offer_setup(srv):
-    assert srv.web.get(f"{API}/auth/setup").json() == {"needed": True, "requireLogin": True, "openRegistration": False}
+    assert srv.web.get(f"{API}/auth/setup").json() == {"needed": True, "requireLogin": True, "openRegistration": False, "oidc": None}
     srv.setup_admin()
-    assert srv.web.get(f"{API}/auth/setup").json() == {"needed": False, "requireLogin": True, "openRegistration": False}
+    assert srv.web.get(f"{API}/auth/setup").json() == {"needed": False, "requireLogin": True, "openRegistration": False, "oidc": None}
 
 
 @pytest.mark.parametrize(("value", "expected"), [("1", True), ("", True), ("typo", True), ("0", False), ("False", False), ("no", False)])

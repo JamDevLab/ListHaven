@@ -82,6 +82,6 @@ def _delete(db: sqlite3.Connection, user: str, now: int) -> None:
             set_membership(db, m["list_id"], user, None, now, seqs)
         db.execute("DELETE FROM fields WHERE scope_user_id = ?", (user,))
         db.execute("DELETE FROM reminders_sent WHERE substr(reminder_id, instr(reminder_id, ':') + 1) = ?", (user,))
-        for table in ("api_tokens", "push_subs", "ntfy_auth"):
+        for table in ("api_tokens", "push_subs", "ntfy_auth", "identities"):
             db.execute(f"DELETE FROM {table} WHERE user_id = ?", (user,))
         db.execute("DELETE FROM users WHERE id = ?", (user,))

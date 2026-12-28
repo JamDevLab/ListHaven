@@ -30,6 +30,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Back from the sign-in provider in the browser. Another app could claim this address too; the code in it is worth nothing without the secret this app keeps. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="de.jamdevlab.listhaven" android:host="oidc" />
+            </intent-filter>
+
         </activity>
 
         <!-- Opened from other apps' share menus; its own task affinity and no recents entry keep it apart from the app. -->

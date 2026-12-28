@@ -13,6 +13,7 @@ export const account = createAccount({
   api: createAccountApi(apiFetch),
   confirm: confirmDialog,
   reload: () => location.reload(),
+  open: (url) => location.assign(url), // Capacitor hands addresses of other servers to the browser
   beforeSignOut: async () => {
     if (pushSupported()) await disablePush()
   },

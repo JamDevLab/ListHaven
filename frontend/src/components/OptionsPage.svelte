@@ -17,6 +17,7 @@
   import PhoneCalendarSection from './PhoneCalendarSection.svelte'
   import PhotosSection from './PhotosSection.svelte'
   import RemindersSection from './RemindersSection.svelte'
+  import OidcSection from './OidcSection.svelte'
   import SecuritySection from './SecuritySection.svelte'
   import TokensSection from './TokensSection.svelte'
 
@@ -80,6 +81,7 @@
         <GeneralOptions />
       {:else if open.id === 'account'}
         <AccountSection />
+        <OidcSection />
         <SecuritySection />
       {:else if open.id === 'reminders'}
         <RemindersSection />

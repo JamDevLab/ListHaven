@@ -53,10 +53,11 @@ def check_password(db: sqlite3.Connection, handle: str, password: str) -> str | 
 
 
 def _insert_user(db: sqlite3.Connection, handle: str, display_name: str, password: str, is_admin: int, now: int) -> str:
+    """An empty password: only the OpenID Connect provider lets this account in. It is stored as "", which no password matches."""
     user_id = str(uuid.uuid4())
     db.execute(
         "INSERT INTO users (id, created_at, handle, display_name, password_hash, is_admin, avatar) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (user_id, now, handle, display_name, _hash(password), is_admin, first_avatar(db)),
+        (user_id, now, handle, display_name, password and _hash(password), is_admin, first_avatar(db)),
     )
     return user_id
 
@@ -82,20 +83,56 @@ def register_with_invite(
     """None if the invite is unknown, used or expired. Raises sqlite3.IntegrityError if the handle is taken."""
     db.execute("BEGIN IMMEDIATE")  # takes the write lock first, so two requests cannot both use one invite
     try:
-        token_hash = sha256(token)
-        invite = db.execute(
-            "SELECT 1 FROM invites WHERE token_hash = ? AND used_by IS NULL AND expires_at > ?", (token_hash, now)
-        ).fetchone()
-        if invite is None:
+        if invite_expiry(db, token, now) is None:
             db.execute("ROLLBACK")
             return None
         user_id = _insert_user(db, handle, display_name, password, 0, now)
-        db.execute("UPDATE invites SET used_by = ?, used_at = ? WHERE token_hash = ?", (user_id, now, token_hash))
+        db.execute("UPDATE invites SET used_by = ?, used_at = ? WHERE token_hash = ?", (user_id, now, sha256(token)))
         db.execute("COMMIT")
         return user_id
     except BaseException:
         db.execute("ROLLBACK")
         raise
+
+
+def register_identity(db: sqlite3.Connection, issuer: str, subject: str, handle: str, display_name: str, invite: str | None, now: int) -> str | None:
+    """A new account without a password for a person at the provider. None if `invite` is given and not valid."""
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        if (invite and invite_expiry(db, invite, now) is None) or identity_user(db, issuer, subject):
+            db.execute("ROLLBACK")
+            return None
+        free, n = handle, 1
+        while db.execute("SELECT 1 FROM users WHERE handle = ?", (free,)).fetchone():
+            n += 1
+            free = f"{handle}{n}"
+        user_id = _insert_user(db, free, display_name, "", 0, now)
+        db.execute("INSERT INTO identities (issuer, subject, user_id, created_at) VALUES (?, ?, ?, ?)", (issuer, subject, user_id, now))
+        if invite:
+            db.execute("UPDATE invites SET used_by = ?, used_at = ? WHERE token_hash = ?", (user_id, now, sha256(invite)))
+        db.execute("COMMIT")
+        return user_id
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+
+
+def identity_user(db: sqlite3.Connection, issuer: str, subject: str) -> str | None:
+    row = db.execute("SELECT user_id FROM identities WHERE issuer = ? AND subject = ?", (issuer, subject)).fetchone()
+    return row["user_id"] if row else None
+
+
+def has_identity(db: sqlite3.Connection, user_id: str) -> bool:
+    return db.execute("SELECT 1 FROM identities WHERE user_id = ?", (user_id,)).fetchone() is not None
+
+
+def link_identity(db: sqlite3.Connection, user_id: str, issuer: str, subject: str, now: int) -> bool:
+    """False if the account has a link already, or that person has another account."""
+    try:
+        db.execute("INSERT INTO identities (issuer, subject, user_id, created_at) VALUES (?, ?, ?, ?)", (issuer, subject, user_id, now))
+    except sqlite3.IntegrityError:
+        return False
+    return True
 
 
 def create_invite(db: sqlite3.Connection, admin_id: str, now: int) -> tuple[str, int]:
@@ -214,7 +251,7 @@ def delete_session_by_id(db: sqlite3.Connection, user_id: str, session_id: str) 
 
 
 def get_user(db: sqlite3.Connection, user_id: str) -> sqlite3.Row | None:
-    return db.execute("SELECT id, handle, display_name, is_admin, avatar FROM users WHERE id = ?", (user_id,)).fetchone()
+    return db.execute("SELECT id, handle, display_name, is_admin, avatar, password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
 
 
 def user_id_of(db: sqlite3.Connection, handle: str) -> str | None:

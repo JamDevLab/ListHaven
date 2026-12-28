@@ -15,7 +15,7 @@ export type AccountState =
   | { kind: 'signedIn'; me: Me }
 
 /** Why a form submit failed; the UI shows a text for each. */
-export type FormError = 'wrongPassword' | 'wrongCode' | 'rateLimited' | 'taken' | 'invalidInvite' | 'invalidInput' | 'network' | 'noSignUps' | 'locked'
+export type FormError = 'wrongPassword' | 'wrongCode' | 'rateLimited' | 'taken' | 'invalidInvite' | 'invalidInput' | 'network' | 'noSignUps' | 'locked' | 'notLinked' | 'linkTaken' | 'oidcFailed' | 'oidcDown'
 
 export interface Question {
   title: string
@@ -31,6 +31,8 @@ export interface AccountDeps {
   /** Yes/no question; the app passes `confirmDialog`. */
   confirm: (q: Question) => Promise<boolean>
   reload: () => void
+  /** Leaves for the provider's sign-in page; in the Android app it opens in the browser. */
+  open?: (url: string) => void
   /** Runs while the session still works, before it is ended (turns off Web Push in this browser). */
   beforeSignOut?: () => Promise<void>
   /** Creates the start list (only used for a new account without lists). */
@@ -50,10 +52,11 @@ export function mustSignIn(state: AccountState, requireLogin: boolean, hasAccoun
 
 const STATUS_ERRORS: Record<number, FormError> = { 401: 'wrongPassword', 403: 'wrongCode', 404: 'invalidInvite', 409: 'taken', 422: 'invalidInput', 429: 'rateLimited' }
 
-export function createAccount({ db, sync, api, confirm, reload, beforeSignOut, seed, onChange }: AccountDeps) {
+export function createAccount({ db, sync, api, confirm, reload, open, beforeSignOut, seed, onChange }: AccountDeps) {
   let state: AccountState = { kind: 'loading' }
   let requireLogin = false
   let openRegistration = false
+  let oidc: string | null = null
   let hasAccount = false
   const setState = (next: AccountState) => {
     state = next
@@ -141,6 +144,21 @@ export function createAccount({ db, sync, api, confirm, reload, beforeSignOut, s
     return null
   }
 
+  /** Keeps a secret on this device, so that only it can use what the provider sends back, and opens the provider. */
+  async function leave(start: (challenge: string) => Promise<{ url: string }>, back: string, link = false): Promise<FormError | null> {
+    const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    const verifier = hex(crypto.getRandomValues(new Uint8Array(32)))
+    const challenge = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
+    try {
+      const { url } = await start(challenge)
+      await db.syncMeta.put({ key: 'oidc', value: { verifier, back, link } })
+      open?.(url)
+      return null
+    } catch (e) {
+      return errorOf(e, { ...STATUS_ERRORS, 403: 'wrongPassword', 409: 'oidcDown' })
+    }
+  }
+
   let resumed: Promise<string | undefined> | null = null
   /** Local part of the start: with a stored account the engine runs right away, also offline. Returns that account id. */
   const resume = () =>
@@ -165,6 +183,7 @@ export function createAccount({ db, sync, api, confirm, reload, beforeSignOut, s
         return null // with an account, me() below decides between offline and signed out
       })
       if (info) openRegistration = info.openRegistration
+      if (info) oidc = info.oidc ?? null
       if (info && info.requireLogin !== requireLogin) {
         requireLogin = info.requireLogin
         await db.syncMeta.put({ key: 'requireLogin', value: requireLogin })
@@ -202,6 +221,32 @@ export function createAccount({ db, sync, api, confirm, reload, beforeSignOut, s
     setup: (body: { code: string; handle: string; displayName: string; password: string }) => submit(() => api.setup(body)),
     login: (body: { handle: string; password: string }) => submit(() => api.login(body), { ...STATUS_ERRORS, 403: 'locked' }),
     register: (body: { token: string; handle: string; displayName: string; password: string }) => submit(() => api.register(body)),
+    /** Name of the server's OpenID Connect provider, if it has one; as of the last start. */
+    get oidc() {
+      return oidc
+    },
+    /** `back`: the address in the app to return to. */
+    oidcSignIn: (back: string, invite?: string) => leave((challenge) => api.oidcStart({ challenge, invite }), back),
+    oidcLink: (back: string, password: string) => leave((challenge) => api.oidcLink({ challenge, password }), back, true),
+    /** Back from the provider with a one-time code. */
+    async oidcFinish(code: string): Promise<{ error: FormError } | { back: string }> {
+      const begun = (await db.syncMeta.get('oidc'))?.value as { verifier: string; back: string; link: boolean } | undefined
+      await db.syncMeta.delete('oidc')
+      if (!begun || code === 'failed') return { error: 'oidcFailed' }
+      const send = () => api.oidcFinish({ code, verifier: begun.verifier })
+      const errors: Record<number, FormError> = { 401: 'oidcFailed', 403: 'locked', 404: 'oidcFailed', 409: 'notLinked', 422: 'oidcFailed', 429: 'rateLimited' }
+      const error = await submit(send, begun.link ? { ...errors, 403: 'oidcFailed', 409: 'linkTaken' } : errors)
+      return error ? { error } : { back: begun.back }
+    },
+    async oidcUnlink(password: string): Promise<FormError | null> {
+      try {
+        await api.oidcUnlink(password)
+        if (state.kind === 'signedIn') setState({ kind: 'signedIn', me: await api.me() })
+        return null
+      } catch (e) {
+        return errorOf(e, { ...STATUS_ERRORS, 403: 'wrongPassword' })
+      }
+    },
     async signOut() {
       await sync.syncNow()
       const n = await db.outbox.count()

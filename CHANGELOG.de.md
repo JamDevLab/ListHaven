@@ -8,6 +8,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ### Neu
 
+- Anmeldung über deinen eigenen OpenID-Connect-Anbieter (Authentik, Authelia, Keycloak und andere), im Browser und in der Android-App. Jeder verknüpft sein eigenes Konto; neue Personen kommen mit einer Einladung dazu, oder automatisch, wenn der Server das erlaubt. Passwörter funktionieren weiterhin.
 - Mehrere Einträge auf einmal einfügen, einer pro Zeile: beim Anlegen einer Liste, über das Menü einer Liste oder direkt im Feld zum Hinzufügen. Eine Vorschau zeigt, was erkannt wurde, und du kannst Zeilen weglassen. Aufzählungszeichen und Nummerierung werden entfernt, Links kommen ins Feld „Link“, und „Rückgängig“ nimmt alle zusammen zurück.
 - Ein Menü an jeder Aufgabe, wenn du mit der Maus arbeitest (drei Punkte neben dem Stern): an den Anfang verschieben, Datum setzen, Unteraufgabe hinzufügen, ein- oder ausrücken, löschen oder in eine andere Liste verschieben. Solange es offen ist, löscht die Entf-Taste die Aufgabe.
 - Mit der Maus eine Aufgabe ein Stück nach rechts ziehen macht sie zur Unteraufgabe der Aufgabe darüber, nach links hebt es wieder auf.
@@ -28,6 +29,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Geändert
 
 - Der Scrollbalken am Computer ist schmal und passt sich dem hellen oder dunklen Design an.
+- Das Docker-Image nutzt Python 3.15 und Node 26, alle anderen Abhängigkeiten sind aktuell.
 
 ## [0.7.0] - 2026-12-28
 

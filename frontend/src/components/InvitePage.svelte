@@ -5,6 +5,7 @@
   import type { FormError } from '../account/account'
   import { route } from '../app/app.svelte'
   import { language, t } from '../i18n/i18n'
+  import OidcButton from './OidcButton.svelte'
   import PasswordField from './PasswordField.svelte'
 
   let { token }: { token: string } = $props()
@@ -51,6 +52,7 @@
         {#if error}<p class="err" role="alert">{t(`account.error.${error}`)}</p>{/if}
         <button class="btn" disabled={busy}>{t('invite.submit')}</button>
       </form>
+      <OidcButton invite={token} />
     {/if}
   </div>
 </div>
