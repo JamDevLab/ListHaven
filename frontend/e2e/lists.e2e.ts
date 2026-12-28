@@ -183,6 +183,16 @@ test('what is typed right after Enter is the next task, not lost', async ({ page
   await expect(page.locator('#add-title')).toHaveValue('Two')
   await page.keyboard.press('Enter')
   await expect(page.locator('[data-list] .ttl')).toHaveCount(2)
+  await page.locator('#add-title').evaluate(async (el: HTMLInputElement) => {
+    for (const text of ['Three today', 'Four', 'Five', 'Six']) {
+      el.value = text
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      await Promise.resolve()
+      el.form!.requestSubmit()
+    }
+  })
+  await expect(page.locator('[data-list] .ttl')).toHaveText(['Six', 'Five', 'Four', 'Three', 'Two', 'One'])
+  await expect(page.locator('[data-list] .meta .today')).toHaveCount(1)
 })
 
 test('a deleted task can be restored in the list settings', async ({ page }) => {

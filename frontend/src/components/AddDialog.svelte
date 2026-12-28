@@ -187,21 +187,27 @@
     pasting = lines
   }
 
-  async function submit(e: SubmitEvent) {
+  let saving: Promise<unknown> = Promise.resolve()
+  function submit(e: SubmitEvent) {
     e.preventDefault()
-    const due = spoken ?? { title: title.trim(), date: dueDate, time: dueTime, rrule }
+    const entry = title
+    const said = spoken
+    if (!(said?.title ?? entry.trim()) || !list.current) return
+    // Emptied before anything is saved: what is typed right after Enter is the next task.
+    title = ''
+    // One after the other: a second Enter waits, so the order stays and it does not get the date of the first.
+    saving = saving.catch(() => {}).then(() => save(entry, said))
+  }
+  async function save(entry: string, said: typeof spoken) {
+    if (!list.current) return
+    const due = said ?? { title: entry.trim(), date: dueDate, time: dueTime, rrule }
     let name = due.title
-    if (!name || !list.current) return
     // The list, and with it the type, can change while typing (share window): values of the other type stay out.
     const typed = Object.fromEntries(Object.entries(attrs).filter(([key]) => [...type.fields, ...fields].some((f) => f.key === key)))
     const chosenTags = tagsOf({ attrs }, list.current.tags).map((x) => x.id)
     if (chosenTags.length) typed.tags = chosenTags
     if (members.length > 1 && attrs.assignee) typed.assignee = attrs.assignee
     if (attrs.photo && photosOn) typed.photo = $state.snapshot(attrs.photo) // the database cannot store Svelte's proxy
-    // Emptied before anything is saved: what is typed right after Enter is the next task.
-    const entry = title
-    const said = !!spoken
-    title = ''
     let id: string | null = null
     try {
       // Shopping: "1/2 kg Mehl" fills quantity and unit unless they were set in the form.
