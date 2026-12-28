@@ -37,6 +37,10 @@
     ontoggle: () => void
     /** Where the task is, on pages that show several lists. */
     place?: string
+    /** What kind of entry it is, in a list without groups. */
+    kind?: string
+    /** The own rating, 1 to 5. */
+    rating?: string
     /** The tags of the task's list. */
     tags?: Tag[]
     /** The members of the task's list. */
@@ -51,7 +55,7 @@
     /** Called with a task id after it became a subtask, so the column can show it. */
     onindented: (taskId: string) => void
   }
-  let { node, starred, shopping, canIndent, hasTaskAbove, readOnly = false, expanded, place, tags, members, selected, onselect, ondrop, onaway, ontoggle, onindented }: Props = $props()
+  let { node, starred, shopping, canIndent, hasTaskAbove, readOnly = false, expanded, place, kind, rating, tags, members, selected, onselect, ondrop, onaway, ontoggle, onindented }: Props = $props()
 
   const task = $derived(node.task)
   const subs = $derived(node.subtasks)
@@ -116,10 +120,12 @@
   }
 </script>
 
-{#snippet labels(shown: Tag[])}
-  {#if shown.length}
+{#snippet labels(shown: Tag[], kind?: string, rating?: string)}
+  {#if shown.length || kind || rating}
     <span class="tags">
+      {#if kind}<span class="tag plain">{kind}</span>{/if}
       {#each shown as tag (tag.id)}<span class="tag" data-color={tag.color}>{tag.name}</span>{/each}
+      {#if rating}<span class="tag plain rating" role="img" aria-label={t('task.rating', { n: rating })}><IconStarFilled size={12} />{rating}/5</span>{/if}
     </span>
   {/if}
 {/snippet}
@@ -188,7 +194,7 @@
           {#if task.rrule}<span aria-label={t('task.repeats')}><IconRepeat size={13} /></span>{/if}
         </span>
       {/if}
-      {@render labels(own)}
+      {@render labels(own, kind, rating)}
     </button>
     {@render pic(task)}
     {@render who(task)}
@@ -409,6 +415,20 @@
     font-size: 12px;
     line-height: 18px;
     overflow-wrap: anywhere;
+  }
+  .plain {
+    padding: 0 8px;
+    background: var(--tile);
+    color: var(--muted);
+  }
+  .plain::before {
+    content: none;
+  }
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
   }
   .done > .row .tag,
   .sr.done .tag {

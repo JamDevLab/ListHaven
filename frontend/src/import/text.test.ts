@@ -117,3 +117,10 @@ it('adds date, note, star, tags and subtasks of a table; a subtask whose task is
   const [other] = await writePlan(db, { lists: [{ name: 'New', tasks: lines.filter((x) => x.title === 'Alone') }] }, 'me')
   expect(await db.tasks.where('listId').equals(other).toArray()).toMatchObject([{ title: 'Alone', parentId: null }])
 })
+
+it('reads the kind of entry of a table for lists that have one', () => {
+  const kind = media.fields.find((f) => f.key === 'kind')
+  const csv = 'Title,Title Type\nIron Man,Movie\nLoki,TV Mini Series\nDune,Buch\nWerewolf by Night,TV Special\n'
+  expect(parseEntries(csv, undefined, kind).map((x) => x.attrs?.kind)).toEqual(['film', 'series', 'book', undefined])
+  expect(parseEntries(csv)[0].attrs).toBeUndefined()
+})

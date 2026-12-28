@@ -36,7 +36,8 @@
   const Icon = $derived(listIcon({ listType: type.id, icon: icon }))
   const quantities = live(() => 0, () => quantityFromTitle(db), true)
   const units = $derived(quantities.current ? type.fields.find((f) => f.key === 'unit')?.options : undefined)
-  const entries = $derived(parseEntries(pasted.text, units).filter((line) => isTaken(line, pasted.choice)))
+  const kind = $derived(type.fields.find((f) => f.key === 'kind'))
+  const entries = $derived(parseEntries(pasted.text, units, kind).filter((line) => isTaken(line, pasted.choice)))
   let creating = false
 
   async function create(e: SubmitEvent) {
@@ -103,6 +104,7 @@
   <PasteDialog
     value={pasted}
     {units}
+    {kind}
     action={t('newList.take')}
     onsave={(value) => {
       pasted = value

@@ -68,13 +68,36 @@ test('a pasted watching order becomes a list, films and series mixed in one orde
     await page.keyboard.press('Escape')
   }
   await expect(titles).toHaveText(['First film', 'Second film', 'A series'])
+  const grouped = page.getByRole('menuitemcheckbox', { name: 'Group by Kind' })
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await grouped.click()
+  await expect(titles).toHaveText(['First film', 'A series', 'Second film'])
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await expect(grouped).not.toBeChecked()
+  await grouped.click()
+  await expect(titles).toHaveText(['First film', 'Second film', 'A series'])
   await page.getByRole('button', { name: 'List menu' }).click()
   await page.getByRole('menuitem', { name: 'List settings' }).click()
   await page.getByRole('button', { name: 'Order and clean-up' }).click()
   await page.getByRole('combobox', { name: 'Order' }).selectOption({ label: 'One order for everything' })
   await expect(titles).toHaveText(['First film', 'A series', 'Second film'])
   await expect(page.getByRole('button', { name: /^A series Series/ })).toHaveCount(1)
-  if (process.env.SHOTS) await page.keyboard.press('Escape'), await page.keyboard.press('Escape'), await page.waitForTimeout(400), await page.screenshot({ path: '../.tools/saga.png' })
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // The own rating stands at the end of the row, also once the entry is done.
+  await page.getByRole('button', { name: /^A series/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '★★★★', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('img', { name: 'Rating: 4 of 5' })).toHaveText('4/5')
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: '../.tools/saga.png' })
+    await page.setViewportSize({ width: 390, height: 780 })
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: '../.tools/saga-phone.png' })
+  }
 })
 
 test('several lines pasted into the add field or from the menu go into the list', async ({ page }) => {
@@ -144,6 +167,22 @@ test('several lines pasted into the add field or from the menu go into the list'
   await page.getByRole('button', { name: 'Add task' }).click()
   await pasteInto(page.locator('#add-title'), 'Only one line')
   await expect(paste).toHaveCount(0)
+})
+
+test('what is typed right after Enter is the next task, not lost', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Add task' }).click()
+  await page.locator('#add-title').evaluate(async (el: HTMLInputElement) => {
+    const type = (text: string) => ((el.value = text), el.dispatchEvent(new Event('input', { bubbles: true })))
+    type('One')
+    await Promise.resolve()
+    el.form!.requestSubmit()
+    type('Two') // while "One" is still being saved
+  })
+  await expect(page.locator('[data-list] .ttl')).toHaveText(['One'])
+  await expect(page.locator('#add-title')).toHaveValue('Two')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[data-list] .ttl')).toHaveCount(2)
 })
 
 test('a deleted task can be restored in the list settings', async ({ page }) => {

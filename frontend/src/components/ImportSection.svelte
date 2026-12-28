@@ -11,7 +11,7 @@
 
   const SOURCES = [
     { id: 'google', accept: '.json,application/json', read: async (file: File) => parseGoogleTasks(JSON.parse(await file.text())) },
-    { id: 'csv', accept: '.csv,text/csv', read: async (file: File) => parseCsvTasks(decodeCsv(new Uint8Array(await file.arrayBuffer())), file.name) },
+    { id: 'csv', accept: '.csv,text/csv', read: async (file: File) => parseCsvTasks(decodeCsv(new Uint8Array(await file.arrayBuffer())), file.name, new Date(), builtinListTypes.find((lt) => lt.id === listType)?.fields.find((f) => f.key === 'kind')) },
   ] as const
   type Source = (typeof SOURCES)[number]
 

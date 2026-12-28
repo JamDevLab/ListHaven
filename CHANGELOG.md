@@ -11,9 +11,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Paste several entries at once, one per line: when creating a list, from the menu of a list, or straight into the add field. A preview shows what was recognized and lets you leave lines out. Bullets and numbering are removed, links go into the "Link" field, and "Undo" takes all of them back.
 - A menu on every task when you use a mouse (three dots beside the star): move to the top, set the date, add a subtask, indent or outdent, delete, or move to another list. While it is open, the Delete key deletes the task.
 - With the mouse, pull a task a little to the right to make it a subtask of the task above, and to the left to undo that.
-- CSV files can be read when pasting entries too, for a new list or into an existing one. Note, date, link, tags and subtasks are kept.
+- CSV files can be read when pasting entries too, for a new list or into an existing one. Note, date, link, tags, subtasks and the kind (film, series) are kept.
 - CSV import in the options: choose which list type the new lists get. A column with links is read as well.
-- Lists with groups can show everything in one order, for example a film series that mixes films and series (List settings, "Order and clean-up").
+- Lists with groups can show everything in one order, for example a film series that mixes films and series. Switch it in the menu of the list; film or series is then a tag on the entry.
+- Reading / watch lists show your own rating at the end of the row, for example 4/5.
+
+### Fixed
+
+- Text typed right after Enter in the add window was sometimes lost.
 
 ## [0.7.0] - 2026-12-28
 

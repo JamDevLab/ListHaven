@@ -1,9 +1,10 @@
 <script lang="ts">
   // Text with one entry per line, and below it what becomes of each line; every line can be ticked or left out.
-  import { quantityText } from '../app/app.svelte'
+  import { optionText, quantityText } from '../app/app.svelte'
   import { t } from '../i18n/i18n'
   import { clipboardText, isTaken, parseEntries, type Line, type Pasted } from '../import/text'
   import { decodeCsv, isCsv, parseCsvTasks } from '../import/csv'
+  import type { FieldDef } from '../listtypes/listTypes'
   import { normalize } from '../listtypes/suggestions'
   import { linkHost } from '../tasks/link'
   import { dueLabel } from './format'
@@ -14,6 +15,8 @@
     value: Pasted
     /** Units of a list with quantities (see `parseLines`). */
     units?: readonly string[]
+    /** The field for the kind of entry, in lists that have one. */
+    kind?: FieldDef
     /** Normalized names that are open on the list. */
     open?: ReadonlySet<string>
     /** Label of the button that takes the entries over. */
@@ -23,18 +26,19 @@
     onsave: (value: Pasted, lines: Line[]) => void
     onclose: () => void
   }
-  let { value, units, open, action, needed = false, onsave, onclose }: Props = $props()
+  let { value, units, kind, open, action, needed = false, onsave, onclose }: Props = $props()
 
   let text = $derived(value.text)
   let choice = $derived(value.choice)
   let wrong = $state('')
-  const lines = $derived(parseEntries(text, units))
+  const lines = $derived(parseEntries(text, units, kind))
   const taken = $derived(lines.filter((line) => isTaken(line, choice, open)))
   const about = (line: Line) =>
     [
       line.heading && t('paste.heading'),
       open?.has(normalize(line.title)) && t('paste.already'),
       quantityText(line.attrs ?? {}),
+      typeof line.attrs?.kind === 'string' && optionText(kind, line.attrs.kind),
       line.dueDate && dueLabel(line.dueDate, line.dueTime).text,
       line.tags?.join(', '),
       typeof line.attrs?.link === 'string' && linkHost(line.attrs.link),

@@ -1,4 +1,5 @@
 // Import of CSV files: a project exported from Todoist, or any table with a title column.
+import type { FieldDef } from '../listtypes/listTypes'
 import { parseDue } from '../tasks/parseDue'
 import { webUrl } from '../tasks/link'
 import { MAX_TEXT, newTask, type ImportPlan, type PlannedTask } from './plan'
@@ -13,6 +14,7 @@ const HEADINGS = {
   done: ['done', 'completed', 'status', 'erledigt'],
   tags: ['tags', 'labels', 'tag', 'label'],
   link: ['link', 'url', 'website', 'adresse'],
+  kind: ['kind', 'art', 'typ', 'type', 'title type'],
 }
 type Column = keyof typeof HEADINGS
 const DONE = /^(true|1|x|yes|ja|done|completed|erledigt)$/i
@@ -81,14 +83,20 @@ const setTags = (task: PlannedTask, names: string[]) => {
   if (tags.length) task.tags = tags
 }
 
-/** `fileName` names the list when no column does. Throws when there is no title column. */
-export function parseCsvTasks(text: string, fileName: string, now = new Date()): ImportPlan {
+/** The option a word of the cell names, in any language: "TV Series" is `series`. */
+function optionNamed(text: string, field: FieldDef): string | undefined {
+  const words = text.toLowerCase().split(/[^\p{L}]+/u).map((w) => (w === 'movie' ? 'film' : w))
+  return field.options?.find((o) => [o, ...Object.values(field.optionLabels?.[o] ?? {})].some((name) => words.includes(name!.toLowerCase())))
+}
+
+/** `fileName` names the list when no column does; `kind` is the field for a column with the kind of entry. Throws when there is no title column. */
+export function parseCsvTasks(text: string, fileName: string, now = new Date(), kind?: FieldDef): ImportPlan {
   const [heading = [], ...rows] = readRows(text)
   const names = heading.map((h) => h.toLowerCase())
   // Todoist appends the project's id: "Home [2203306141].csv".
   const fallback = fileName.replace(/\.[^.]*$/, '').replace(/\s*\[\w+\]$/, '').trim() || 'CSV'
   const report: ImportPlan['report'] = { lists: 0, tasks: 0, skipped: 0, unmapped: {} }
-  const lists = names.includes('type') && names.includes('content') ? [{ name: fallback, tasks: todoist(names, rows, now) }] : table(names, rows, fallback, now, report)
+  const lists = names.includes('type') && names.includes('content') ? [{ name: fallback, tasks: todoist(names, rows, now) }] : table(names, rows, fallback, now, report, kind)
   report.lists = lists.length
   report.tasks = lists.reduce((n, l) => n + l.tasks.length, 0)
   return { lists, report }
@@ -125,7 +133,7 @@ function todoist(names: string[], rows: string[][], now: Date): PlannedTask[] {
   return tasks
 }
 
-function table(names: string[], rows: string[][], fallback: string, now: Date, report: ImportPlan['report']): ImportPlan['lists'] {
+function table(names: string[], rows: string[][], fallback: string, now: Date, report: ImportPlan['report'], kindField?: FieldDef): ImportPlan['lists'] {
   const at = Object.fromEntries(Object.entries(HEADINGS).map(([column, known]) => [column, names.findIndex((n) => known.includes(n))])) as Record<Column, number>
   if (at.title < 0) throw new Error('No title column')
   const lists = new Map<string, PlannedTask[]>()
@@ -136,8 +144,9 @@ function table(names: string[], rows: string[][], fallback: string, now: Date, r
     task.done = DONE.test(cell('done'))
     addNote(task, cell('note'))
     const link = webUrl(cell('link'))
-    if (link) task.attrs = { link }
-    else addNote(task, cell('link'))
+    const kind = kindField && optionNamed(cell('kind'), kindField)
+    if (link || kind) task.attrs = { ...(kind && { kind }), ...(link && { link }) }
+    if (!link) addNote(task, cell('link'))
     setTags(task, cell('tags').split(/[,;]/))
     const date = `${cell('due')} ${cell('due') && cell('time')}`.trim()
     const due = readDate(date, now)

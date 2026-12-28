@@ -62,6 +62,8 @@
     const group = entry?.list.grouped === false && !type.board ? groupOf(task, type) : null
     return group === null ? undefined : optionText(groupField, group)
   }
+  /** Only where the type has a rating: a task moved here from another list may still carry one. */
+  const ratingOf = (task: Task) => (type.fields.some((f) => f.key === 'rating') && typeof task.attrs.rating === 'string' && task.attrs.rating) || undefined
   const doneCount = $derived(items.current.filter((x) => x.done && !x.deleted).length)
   const resetEvery = $derived(resetEveryOf(entry?.list, type))
   $effect(() => {
@@ -193,7 +195,8 @@
         <TaskRow
           {node}
           {starred}
-          place={groupName(node.task)}
+          kind={groupName(node.task)}
+          rating={ratingOf(node.task)}
           {shopping}
           canIndent={canDrag}
           tags={entry?.list.tags}
@@ -276,6 +279,13 @@
             </button>
           {/each}
           <hr />
+          {#if type.groupBy && !type.board && !readOnly}
+            {@const on = entry?.list.grouped !== false}
+            <button role="menuitemcheckbox" aria-checked={on} onclick={() => lists.setChoices(listId, { grouped: !on })}>
+              <span class="dot" class:on></span>{t('list.grouped', { by: text(groupField!.label) })}
+            </button>
+            <hr />
+          {/if}
           {#if narrow}
             <button role="menuitem" onclick={() => (settings.boardColumns = settings.boardColumns === 'swipe' ? 'stacked' : 'swipe')}>{t(settings.boardColumns === 'swipe' ? 'list.columnsStacked' : 'list.columnsBeside')}</button>
           {/if}

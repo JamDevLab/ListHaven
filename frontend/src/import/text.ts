@@ -1,4 +1,5 @@
 // Import of plain text, e.g. a watching order copied from a web page: one line is one entry. Text of a CSV file is read as its table.
+import type { FieldDef } from '../listtypes/listTypes'
 import { parseLeadingQuantity } from '../listtypes/quantity'
 import { normalize } from '../listtypes/suggestions'
 import { webUrl } from '../tasks/link'
@@ -46,9 +47,9 @@ export function parseLines(text: string, units?: readonly string[]): Line[] {
 }
 
 /** The entries of a pasted text or of a CSV file. All lists of a file go into one; their names become tags then, as sections do. */
-export function parseEntries(text: string, units?: readonly string[]): Line[] {
+export function parseEntries(text: string, units?: readonly string[], kind?: FieldDef): Line[] {
   if (!isCsv(text)) return parseLines(text, units)
-  const { lists } = parseCsvTasks(text.trimStart(), '')
+  const { lists } = parseCsvTasks(text.trimStart(), '', new Date(), kind)
   return lists.flatMap(({ name, tasks }) =>
     tasks.map((task) => {
       const { title, ...amount } = units ? parseLeadingQuantity(task.title, units) : task

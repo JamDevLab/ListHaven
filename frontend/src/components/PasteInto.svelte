@@ -31,6 +31,7 @@
   const open = $derived(new Set(items.current.filter((x) => !x.done && x.parentId === null).map((x) => normalize(x.title))))
   const quantities = live(() => 0, () => quantityFromTitle(db), true)
   const units = $derived(quantities.current ? type.fields.find((f) => f.key === 'unit')?.options : undefined)
+  const kind = $derived(type.fields.find((f) => f.key === 'kind'))
   const value: Pasted = untrack(() => ({ text, choice: {} }))
   let saving = false
 
@@ -47,4 +48,4 @@
   }
 </script>
 
-<PasteDialog {value} {units} {open} action={t('add.submit')} needed {onclose} onsave={(_, lines) => add(lines)} />
+<PasteDialog {value} {units} {kind} {open} action={t('add.submit')} needed {onclose} onsave={(_, lines) => add(lines)} />
