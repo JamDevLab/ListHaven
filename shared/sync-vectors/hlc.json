@@ -1,0 +1,29 @@
+{
+  "_doc": "Hybrid logical clock vectors. Format MMMMMMMMMMMMMMM:CCCCC:origin (15-digit ms, 5-digit counter, origin [a-z0-9-]{1,64}). Expected values worked out by hand.",
+  "tick": [
+    { "why": "clock moved on: take it, counter resets", "last": "000000000001000:00000:a", "now": 2000, "expect": "000000000002000:00000:a" },
+    { "why": "same millisecond: counter counts up", "last": "000000000002000:00003:a", "now": 2000, "expect": "000000000002000:00004:a" },
+    { "why": "clock went backwards: keep the old time, count up", "last": "000000000002000:00003:a", "now": 1500, "expect": "000000000002000:00004:a" },
+    { "why": "counter overflow moves to the next millisecond", "last": "000000000002000:99999:a", "now": 2000, "expect": "000000000002001:00000:a" }
+  ],
+  "receive": [
+    { "why": "remote is ahead of both", "last": "000000000001000:00000:a", "remote": "000000000003000:00005:b", "now": 2000, "expect": "000000000003000:00006:a" },
+    { "why": "same ms as remote, remote counter higher", "last": "000000000003000:00002:a", "remote": "000000000003000:00005:b", "now": 2000, "expect": "000000000003000:00006:a" },
+    { "why": "same ms as remote, own counter higher", "last": "000000000003000:00007:a", "remote": "000000000003000:00005:b", "now": 2000, "expect": "000000000003000:00008:a" },
+    { "why": "wall clock is ahead of both", "last": "000000000001000:00004:a", "remote": "000000000001500:00009:b", "now": 4000, "expect": "000000000004000:00000:a" },
+    { "why": "own clock is ahead of both", "last": "000000000005000:00001:a", "remote": "000000000002000:00009:b", "now": 4000, "expect": "000000000005000:00002:a" }
+  ],
+  "ascending": [
+    "000000000001000:00009:b",
+    "000000000002000:00000:a",
+    "000000000002000:00000:b",
+    "000000000002000:00001:a",
+    "100000000000000:00000:a"
+  ],
+  "invalid": ["", "1:2:a", "000000000001000:00000:", "000000000001000:00000:A", "000000000001000:00000:a b", "00000000000100x:00000:a", "000000000001000:0000:a", "\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0660\u0661\u0660\u0660\u0660:00000:a"],
+  "tooFarAhead": [
+    { "hlc": "000000003600001:00000:a", "now": 0, "expect": true },
+    { "hlc": "000000003600000:00000:a", "now": 0, "expect": false },
+    { "hlc": "000000000000000:00000:a", "now": 5000, "expect": false }
+  ]
+}

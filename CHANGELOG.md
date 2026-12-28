@@ -1,0 +1,24 @@
+# Changelog
+
+**English** · [Deutsch](CHANGELOG.de.md)
+
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.7.0] - 2026-12-28
+
+First public release. Versions 0.1 to 0.6 were development steps and were never published.
+
+### Added
+
+- Lists and tasks that work without a network, in the browser, as an installed web app and as an Android app. An account on your own server is optional.
+- List types: todo, shopping, checklist, routine, packing list, reading/watch list and a board with up to six columns.
+- Tasks with subtasks, notes, a link, a photo, a star, coloured tags, due date and time, and repeats. A date in the title is recognized while you type.
+- Shopping lists that read the quantity from the text, choose icon and category, remember what you bought and follow the order of your store.
+- Today, search and a calendar (month and week) over all lists.
+- Shared lists with invite links, editors and viewers. Tasks can be assigned to one person, and members hear what others added.
+- Reminders through the Android app, Web Push, ntfy or a webhook.
+- Android: widgets, share menu, sync while the app is closed, due tasks in the phone's calendar, automatic backup into a folder.
+- Server with accounts, several admins, automatic backups, and removal of deleted data after 90 days. The Docker image is for amd64 and arm64.
+- Backup as one file, and import from Google Tasks, Todoist and CSV.
+- REST API with tokens, CalDAV for Tasks.org and Thunderbird, server add-ons in Python.
+- English and German, light and dark, keyboard shortcuts.

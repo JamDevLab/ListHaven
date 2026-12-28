@@ -1,0 +1,24 @@
+# Changelog
+
+[English](CHANGELOG.md) · **Deutsch**
+
+Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
+
+## [0.7.0] - 2026-12-28
+
+Erste veröffentlichte Version. Die Versionen 0.1 bis 0.6 waren Entwicklungsschritte und wurden nie veröffentlicht.
+
+### Neu
+
+- Listen und Aufgaben, die ohne Netz funktionieren: im Browser, als installierte Web-App und als Android-App. Ein Konto auf dem eigenen Server ist freiwillig.
+- Listentypen: Aufgaben, Einkauf, Checkliste, Routine, Packliste, Lese-/Watchliste und ein Board mit bis zu sechs Spalten.
+- Aufgaben mit Unteraufgaben, Notizen, Link, Foto, Stern, farbigen Tags, Fälligkeit mit Uhrzeit und Wiederholung. Ein Datum im Titel wird beim Tippen erkannt.
+- Einkaufslisten, die die Menge aus dem Text lesen, Symbol und Kategorie wählen, sich frühere Einkäufe merken und der Reihenfolge deines Ladens folgen.
+- „Heute“, Suche und Kalender (Monat und Woche) über alle Listen.
+- Geteilte Listen mit Einladungslinks, Bearbeitern und Betrachtern. Aufgaben lassen sich einer Person zuweisen, und Mitglieder erfahren, was andere hinzugefügt haben.
+- Erinnerungen über die Android-App, Web Push, ntfy oder einen Webhook.
+- Android: Widgets, Teilen-Menü, Abgleich bei geschlossener App, fällige Aufgaben im Handykalender, automatisches Backup in einen Ordner.
+- Server mit Konten, mehreren Admins und automatischen Backups. Gelöschtes entfernt er nach 90 Tagen endgültig. Das Docker-Image gibt es für amd64 und arm64.
+- Backup als eine Datei, Import aus Google Tasks, Todoist und CSV.
+- REST-API mit Tokens, CalDAV für Tasks.org und Thunderbird, Server-Add-ons in Python.
+- Deutsch und Englisch, hell und dunkel, Tastenkürzel.

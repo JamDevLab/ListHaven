@@ -1,0 +1,57 @@
+# ListHaven at home, with the ready-made image. Plain: docker compose up -d  →  http://localhost:8080
+# Build from source instead: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+# With HTTPS through Caddy: LISTHAVEN_DOMAIN=lists.example.org docker compose --profile caddy up -d
+services:
+  listhaven:
+    image: ghcr.io/jamdevlab/listhaven:latest  # or a fixed version
+    restart: unless-stopped
+    # Only this machine can reach the app directly; other devices go through HTTPS (Caddy or Tailscale).
+    ports:
+      - "127.0.0.1:8080:8000"
+    volumes:
+      - listhaven-data:/data
+    environment:
+      # Proxies whose X-Forwarded-For is believed (the sign-in limit counts per client address): Docker's own networks.
+      # Set LISTHAVEN_PROXY_IPS when your proxy reaches ListHaven from another address. Never "*": clients could fake theirs.
+      FORWARDED_ALLOW_IPS: "${LISTHAVEN_PROXY_IPS:-127.0.0.1,172.16.0.0/12}"
+      # The app shows only the sign-in page until someone signs in. "0" allows use without an account.
+      LISTHAVEN_REQUIRE_LOGIN: "${LISTHAVEN_REQUIRE_LOGIN:-1}"
+      LISTHAVEN_OPEN_REGISTRATION: "${LISTHAVEN_OPEN_REGISTRATION:-0}"
+      # Backups the server makes itself, into /data/backups: how many stay ("0": none are made) and every how many hours.
+      LISTHAVEN_BACKUP_KEEP: "${LISTHAVEN_BACKUP_KEEP:-30}"
+      LISTHAVEN_BACKUP_HOURS: "${LISTHAVEN_BACKUP_HOURS:-24}"
+      # Another folder for them, for example one mounted from another disk. It must be writable for user 10001.
+      LISTHAVEN_BACKUP_DIR: "${LISTHAVEN_BACKUP_DIR:-}"
+      # Room for photos per account in MB ("0": no photos).
+      LISTHAVEN_PHOTO_QUOTA_MB: "${LISTHAVEN_PHOTO_QUOTA_MB:-500}"
+      # Address your devices use (https://lists.example.org): links and buttons in ntfy reminders. Empty: plain messages.
+      LISTHAVEN_PUBLIC_URL: "${LISTHAVEN_PUBLIC_URL:-}"
+      # Contact for push services (VAPID "sub" claim), a mailto: or https: address. The default is a placeholder.
+      LISTHAVEN_VAPID_SUBJECT: "${LISTHAVEN_VAPID_SUBJECT:-mailto:admin@localhost}"
+      # Your time zone: CalDAV apps may send due times in UTC; they are stored as wall-clock time in this zone.
+      TZ: "${TZ:-Europe/Berlin}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    # Gets a certificate for the domain by itself; writes no access log (invite tokens are part of a URL).
+    command: caddy reverse-proxy --from ${LISTHAVEN_DOMAIN:-localhost} --to listhaven:8000
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  listhaven-data:
+  caddy-data:
+  caddy-config:

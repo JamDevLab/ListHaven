@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_channel">Geteilte Listen</string>
+    <string name="widget_today">Heute</string>
+    <string name="widget_list">Liste</string>
+    <string name="widget_add">Neue Aufgabe</string>
+    <string name="widget_nothing_due">Heute ist nichts fällig</string>
+    <string name="widget_empty">Keine offenen Aufgaben</string>
+    <string name="widget_open_app">Öffne ListHaven einmal, dann erscheinen hier deine Listen</string>
+    <string name="widget_gone">Diese Liste gibt es nicht mehr. Tippe, um eine andere zu wählen</string>
+    <string name="widget_choose">Welche Liste?</string>
+    <string name="widget_tick">„%1$s“ als erledigt markieren</string>
+    <string name="widget_reopen">„%1$s“ wieder öffnen</string>
+    <string name="widget_today_about">Was heute fällig und überfällig ist, aus allen Listen</string>
+    <string name="widget_list_about">Die Aufgaben einer Liste zum Abhaken</string>
+    <string name="shortcut_search">Suche</string>
+    <string name="widget_add_about">Öffnet ein kleines Fenster für eine neue Aufgabe</string>
+    <string name="widget_sample_list">Einkaufsliste</string>
+    <string name="widget_sample_1">Blumen gießen</string>
+    <string name="widget_sample_2">Zahnarzt anrufen</string>
+    <string name="widget_sample_3">Miete überweisen</string>
+    <string name="widget_sample_4">Milch</string>
+    <string name="widget_sample_5">Äpfel</string>
+    <string name="widget_sample_6">Brot</string>
+    <string name="widget_sample_info">Haushalt</string>
+    <string name="widget_sample_late">2. Jan.</string>
+</resources>

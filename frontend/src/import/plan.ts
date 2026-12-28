@@ -1,0 +1,75 @@
+// What an import file becomes, whatever program it came from, and the one place that writes it.
+import { generateNKeysBetween } from 'fractional-indexing'
+import type { ListHavenDB } from '../db/db'
+import { createListStore } from '../lists/listStore'
+import { addTag, type Tag } from '../lists/tags'
+import type { Task } from '../tasks/task'
+
+/** The server takes at most 100 KB per field, and a character is up to 4 bytes in UTF-8; this only stops odd files. */
+export const MAX_TEXT = 20_000
+
+export interface PlannedTask {
+  /** Only used to link subtasks while importing. */
+  key: string
+  parentKey: string | null
+  title: string
+  note?: string
+  dueDate?: string
+  dueTime?: string
+  /** Names; they become tags of the list. */
+  tags?: string[]
+  done: boolean
+  doneAt?: string
+  starred: boolean
+}
+
+export interface ImportPlan {
+  lists: { name: string; tasks: PlannedTask[] }[]
+  report: {
+    lists: number
+    tasks: number
+    /** Deleted or untitled tasks. */
+    skipped: number
+    /** Task fields that are not imported, with the number of tasks that have them. */
+    unmapped: Record<string, number>
+  }
+}
+
+/** Writes the planned lists and tasks in one transaction; the sync outbox records them like any change. */
+export async function writePlan(db: ListHavenDB, plan: ImportPlan, userId: string): Promise<string[]> {
+  const lists = createListStore(db, { userId })
+  const now = new Date().toISOString()
+  return db.transaction('rw', [db.lists, db.listMembers, db.tasks, db.taskStars], async () => {
+    const listIds: string[] = []
+    for (const planned of plan.lists) {
+      const list = await lists.create({ name: planned.name, listType: 'todo' })
+      const tags = planned.tasks.flatMap((t) => t.tags ?? []).reduce(addTag, [] as Tag[])
+      if (tags.length) await db.lists.update(list.id, { tags })
+      const tagIds = (names: string[]) => tags.filter((x) => names.some((n) => n.toLowerCase() === x.name.toLowerCase())).map((x) => x.id)
+      listIds.push(list.id)
+      const ids = new Map(planned.tasks.map((t) => [t.key, crypto.randomUUID()]))
+      const groups = new Map<string | null, PlannedTask[]>()
+      for (const t of planned.tasks) groups.get(t.parentKey)?.push(t) ?? groups.set(t.parentKey, [t])
+      const rows = [...groups.values()].flatMap((siblings) => {
+        const keys = generateNKeysBetween(null, null, siblings.length)
+        return siblings.map((t, i): Task => ({
+          id: ids.get(t.key)!,
+          listId: list.id,
+          parentId: t.parentKey === null ? null : ids.get(t.parentKey)!,
+          title: t.title,
+          done: t.done,
+          position: keys[i],
+          attrs: t.tags?.length ? { tags: tagIds(t.tags) } : {},
+          createdBy: userId,
+          createdAt: now,
+          ...(t.note && { note: t.note }),
+          ...(t.dueDate && { dueDate: t.dueDate, ...(t.dueTime && { dueTime: t.dueTime }) }),
+          ...(t.done && { doneAt: t.doneAt ?? now, doneBy: userId }),
+        }))
+      })
+      await db.tasks.bulkAdd(rows)
+      await db.taskStars.bulkPut(planned.tasks.filter((t) => t.starred).map((t) => ({ taskId: ids.get(t.key)!, userId, starredAt: now })))
+    }
+    return listIds
+  })
+}

@@ -1,0 +1,43 @@
+# Data and secrets never belong in the repository
+data/
+.env
+# Real exports (e.g. a Google Takeout) used to check importers
+.private/
+
+# Dependencies and local tools
+node_modules/
+.venv/
+.tools/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Build output
+dist/
+build/
+android/app/build/
+
+# Android signing and local files
+*.keystore
+*.jks
+*.apk
+*.aab
+keystore.properties
+local.properties
+
+# Private notes and agent setup; they stay on this computer
+PLAN.md
+CLAUDE.local.md
+.claude/
+.scratch/
+docs/agents/
+
+# Misc
+*.log
+.DS_Store
+*:Zone.Identifier
+
+# Handoff documents between agent sessions
+.handoff/
+.ruff_cache/

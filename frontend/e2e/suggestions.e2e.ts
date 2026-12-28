@@ -1,0 +1,170 @@
+import { expect, test, type Page } from '@playwright/test'
+import { newShoppingList } from './helpers.js'
+
+/** Opens the add dialog of the new shopping list. */
+async function openAdd(page: Page) {
+  await page.goto('/')
+  await newShoppingList(page)
+  await page.getByRole('button', { name: 'Add item' }).first().click()
+  return page.getByRole('dialog')
+}
+
+/** Adds an item with a quantity of 2 (stepper) and optionally a category chip. */
+async function addWithQuantity(page: Page, dialog: ReturnType<Page['getByRole']>, name: string, category?: string) {
+  const input = dialog.getByRole('textbox', { name: 'Add item' })
+  await input.fill(name)
+  await dialog.getByRole('button', { name: 'Increase' }).click()
+  await dialog.getByRole('button', { name: 'Increase' }).click()
+  // The category is often filled in from the name already; a click would clear it.
+  const chip = dialog.getByRole('button', { name: category ?? '' })
+  if (category && (await chip.getAttribute('aria-pressed')) !== 'true') await chip.click()
+  await input.press('Enter')
+  await expect(page.locator('[data-task-id]', { hasText: name })).toBeVisible()
+}
+
+test('typing "Mi" completes to the remembered Milch and Tab prefills its quantity', async ({ page }) => {
+  const dialog = await openAdd(page)
+  await addWithQuantity(page, dialog, 'Milch')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('checkbox', { name: 'Mark "Milch" as done' }).click()
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: 'Delete done' }).click()
+  await expect(page.locator('[data-task-id]', { hasText: 'Milch' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Add item' }).first().click()
+  const input = page.getByRole('dialog').getByRole('textbox', { name: 'Add item' })
+  await input.pressSequentially('Mi')
+  await expect(page.getByRole('dialog').getByRole('status').filter({ hasText: 'Suggestion: Milch' })).toBeAttached()
+  await input.press('Tab')
+  await expect(input).toHaveValue('Milch')
+  await input.press('Enter')
+  await expect(page.locator('[data-task-id]', { hasText: 'Milch' })).toContainText('2')
+})
+
+test('a chip adds an often bought item that is not open, and an open one is only reported', async ({ page }) => {
+  const dialog = await openAdd(page)
+  await addWithQuantity(page, dialog, 'Brot')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('checkbox', { name: 'Mark "Brot" as done' }).click()
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: 'Delete done' }).click()
+
+  await page.getByRole('button', { name: 'Add item' }).first().click()
+  const group = page.getByRole('dialog').getByRole('group', { name: 'Often bought' })
+  await group.getByRole('button', { name: 'Brot' }).click()
+  await expect(page.locator('[data-task-id]', { hasText: 'Brot' })).toContainText('2')
+  await expect(group).toHaveCount(0)
+
+  const input = page.getByRole('dialog').getByRole('textbox', { name: 'Add item' })
+  await input.fill('brot')
+  await input.press('Enter')
+  await expect(page.getByRole('dialog').getByText('"Brot" is already on the list.')).toBeVisible()
+  await expect(page.locator('[data-task-id]', { hasText: 'Brot' })).toHaveCount(1)
+})
+
+test('the category order of a list sets the order of its groups; suggestions can be forgotten', async ({ page }) => {
+  const dialog = await openAdd(page)
+  await addWithQuantity(page, dialog, 'Apfel', 'Fruit & vegetables')
+  await addWithQuantity(page, dialog, 'Käse', 'Milk & cheese')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  const groups = page.getByRole('heading', { level: 3 })
+  await expect(groups).toHaveText(['Fruit & vegetables', 'Milk & cheese'])
+
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: /settings/i }).click()
+  const settings = page.getByRole('dialog').last()
+  await page.getByRole('button', { name: /^Categories/ }).click()
+  // Default order: Fruit & vegetables, Bread & bakery, Milk & cheese.
+  await settings.getByRole('button', { name: 'Move Milk & cheese up' }).click()
+  await settings.getByRole('button', { name: 'Move Milk & cheese up' }).click()
+  await expect(settings.getByRole('button', { name: 'Move Fruit & vegetables down' })).toBeEnabled()
+
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: /^Remembered items/ }).click()
+  await settings.getByRole('searchbox').fill('fruit')
+  await expect(settings.getByRole('button', { name: /^Edit/ })).toHaveCount(1)
+  await settings.getByRole('searchbox').fill('')
+  await settings.getByRole('button', { name: 'Forget Apfel' }).click()
+  await expect(settings.getByRole('button', { name: 'Forget Apfel' })).toHaveCount(0)
+  await settings.getByRole('button', { name: 'Forget all' }).click()
+  await page.getByRole('dialog').last().getByRole('button', { name: 'Forget all' }).click()
+  await expect(settings.getByText('Nothing remembered yet.')).toBeVisible()
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await expect(groups).toHaveText(['Milk & cheese', 'Fruit & vegetables'])
+
+  await page.reload()
+  await expect(groups).toHaveText(['Milk & cheese', 'Fruit & vegetables'])
+})
+
+test('own categories: add, rename and delete them; a typo in a suggestion is corrected, also on the list', async ({ page }) => {
+  const dialog = await openAdd(page)
+  await addWithQuantity(page, dialog, 'Mlich', 'Pantry')
+  await addWithQuantity(page, dialog, 'Apfel', 'Fruit & vegetables')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: /settings/i }).click()
+  const settings = page.getByRole('dialog').last()
+  await page.getByRole('button', { name: /^Categories/ }).click()
+
+  await settings.getByRole('textbox', { name: 'New category' }).fill('Baby')
+  await settings.getByRole('button', { name: 'Add category' }).click()
+  await expect(settings.getByRole('button', { name: 'Delete category Baby' })).toBeVisible()
+  const names = settings.getByRole('textbox', { name: 'Category name' })
+  await names.first().fill('Greens')
+  await names.first().press('Tab')
+  await settings.getByRole('button', { name: 'Delete category Pantry' }).click()
+  await page.getByRole('dialog').last().getByRole('button', { name: 'Delete category' }).click()
+  await expect(settings.getByRole('button', { name: 'Delete category Pantry' })).toHaveCount(0)
+  await page.screenshot({ path: '../.tools/categories.png' })
+
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: /^Remembered items/ }).click()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: '../.tools/learned.png' })
+  await settings.getByRole('button', { name: 'Edit Mlich' }).click()
+  const edit = page.getByRole('dialog').last()
+  await edit.getByRole('textbox', { name: 'Name' }).fill('Milch')
+  await edit.getByRole('button', { name: 'Baby' }).click()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: '../.tools/suggestion.png' })
+  await edit.getByRole('button', { name: 'Close' }).click()
+  await expect(settings.getByRole('button', { name: 'Edit Milch' })).toBeVisible()
+  await expect(settings.getByRole('button', { name: 'Edit Mlich' })).toHaveCount(0)
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await settings.getByRole('button', { name: 'Close' }).click()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Greens', 'Other'])
+  await expect(page.locator('[data-task-id]', { hasText: 'Milch' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add item' }).first().click()
+  const input = page.getByRole('dialog').getByRole('textbox', { name: 'Add item' })
+  await input.fill('Butter')
+  await page.getByRole('dialog').getByRole('button', { name: 'Baby' }).click()
+  await input.press('Enter')
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Greens', 'Baby', 'Other'])
+})
+
+test('a typed name gets its category, and its changed icon again the next time', async ({ page }) => {
+  const dialog = await openAdd(page)
+  const input = dialog.getByRole('textbox', { name: 'Add item' })
+  await input.fill('Skyr')
+  await expect(dialog.getByRole('button', { name: 'Milk & cheese' })).toHaveAttribute('aria-pressed', 'true')
+  await input.press('Enter')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Milk & cheese'])
+
+  await page.locator('[data-task-id]', { hasText: 'Skyr' }).getByText('Skyr').click()
+  await page.getByRole('button', { name: 'Choose icon' }).click()
+  await page.getByRole('dialog').last().getByRole('button', { name: 'ice-cream', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(page.locator('[data-task-id]', { hasText: 'Skyr' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Add item' }).first().click()
+  await input.fill('2 skyr')
+  await input.press('Enter')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await page.locator('[data-task-id]', { hasText: 'skyr' }).getByText('skyr').click()
+  await page.getByRole('button', { name: 'Choose icon' }).click()
+  await expect(page.getByRole('dialog').last().getByRole('button', { name: 'ice-cream', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})

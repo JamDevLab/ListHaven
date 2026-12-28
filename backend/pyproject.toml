@@ -1,0 +1,30 @@
+[project]
+name = "listhaven"
+version = "0.7.0"
+description = "ListHaven server: accounts and sync for the local-first todo and shopping list app"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn", "argon2-cffi", "pywebpush==2.5.0"]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "caldav", "ruff"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["listhaven*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--basetemp=../.tools/pytest"
+
+[tool.setuptools.package-data]
+listhaven = ["migrations/*.sql"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["E731", "F401", "F811"]  # fixtures are imported from other test files

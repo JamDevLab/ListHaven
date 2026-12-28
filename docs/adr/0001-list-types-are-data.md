@@ -1,0 +1,3 @@
+# List types are data, not code
+
+Every list is a task list; a list type (`todo`, `shopping`, later packing list, wishlist, …) is a JSON description of labels, extra fields, grouping and switches from a fixed set of built-in behaviours. New list types need no code, can later be created in the app and shared as files, and a list's type can change at any time because all extra values stay in the task's `attrs`. Code on the device is only ever built in (**modules**), never downloaded: downloaded client code would see every list and is forbidden by Play Store and F-Droid policies. Behaviour a list type needs that the switches cannot express becomes a new module and a new switch. Custom fields on a single list use the same mechanism.

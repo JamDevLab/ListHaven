@@ -1,0 +1,29 @@
+{
+  "_doc": "Last-writer-wins per field. 'wins' says whether the incoming change replaces the current value.",
+  "wins": [
+    { "why": "no value yet", "current": null, "incoming": { "value": "Milk", "hlc": "000000000001000:00000:a" }, "expect": true },
+    { "why": "incoming is newer", "current": { "value": "Milk", "hlc": "000000000001000:00000:a" }, "incoming": { "value": "Oat milk", "hlc": "000000000002000:00000:b" }, "expect": true },
+    { "why": "incoming is older", "current": { "value": "Oat milk", "hlc": "000000000002000:00000:b" }, "incoming": { "value": "Milk", "hlc": "000000000001000:00000:a" }, "expect": false },
+    { "why": "same change again", "current": { "value": "Milk", "hlc": "000000000001000:00000:a" }, "incoming": { "value": "Milk", "hlc": "000000000001000:00000:a" }, "expect": false },
+    { "why": "same time: the higher origin wins", "current": { "value": "B", "hlc": "000000000001000:00000:b" }, "incoming": { "value": "A", "hlc": "000000000001000:00000:a" }, "expect": false }
+  ],
+  "converge": {
+    "_doc": "Applied in the given order and in reverse, both must end in 'expect' (key entity/id/field) and accept the listed number of changes in the given order.",
+    "changes": [
+      { "entity": "tasks", "id": "t1", "field": "title", "value": "Milk", "hlc": "000000000001000:00000:a" },
+      { "entity": "tasks", "id": "t1", "field": "title", "value": "Oat milk", "hlc": "000000000003000:00000:b" },
+      { "entity": "tasks", "id": "t1", "field": "deleted", "value": true, "hlc": "000000000002000:00000:a" },
+      { "entity": "tasks", "id": "t1", "field": "attrs.quantity", "value": 2, "hlc": "000000000002000:00001:b" },
+      { "entity": "tasks", "id": "t1", "field": "attrs.quantity", "value": 3, "hlc": "000000000002000:00001:a" },
+      { "entity": "tasks", "id": "t1", "field": "title", "value": "Oat milk", "hlc": "000000000003000:00000:b" },
+      { "entity": "lists", "id": "t1", "field": "title", "value": "Other entity", "hlc": "000000000000500:00000:a" }
+    ],
+    "acceptedInOrder": 5,
+    "expect": {
+      "tasks/t1/title": { "value": "Oat milk", "hlc": "000000000003000:00000:b" },
+      "tasks/t1/deleted": { "value": true, "hlc": "000000000002000:00000:a" },
+      "tasks/t1/attrs.quantity": { "value": 2, "hlc": "000000000002000:00001:b" },
+      "lists/t1/title": { "value": "Other entity", "hlc": "000000000000500:00000:a" }
+    }
+  }
+}

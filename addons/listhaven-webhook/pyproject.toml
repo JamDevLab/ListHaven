@@ -1,0 +1,18 @@
+[project]
+name = "listhaven-webhook"
+version = "0.1.0"
+description = "ListHaven add-on: POSTs the changes of your lists as JSON to a webhook URL you set in the options"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.12"
+# Needs the ListHaven server installed next to it; it is loaded through the entry point below.
+dependencies = []
+
+[project.entry-points."listhaven.addons"]
+webhook = "listhaven_webhook:setup"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
