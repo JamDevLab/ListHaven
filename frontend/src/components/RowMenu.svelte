@@ -18,7 +18,10 @@
   let menu = $state<HTMLElement>()
   let dating = $state(false)
 
-  const close = () => (ui.rowMenu = null)
+  function close() {
+    ui.rowMenu = null
+    dating = false // Svelte takes this component back when the next menu opens while the date window still fades out
+  }
   /** Focus goes back first, so that a dialog opened by the action returns it there too. Closing takes the props away, so it is last. */
   const pick = (action: () => unknown) => () => {
     button.focus()

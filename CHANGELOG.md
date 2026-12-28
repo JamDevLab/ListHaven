@@ -15,10 +15,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - CSV import in the options: choose which list type the new lists get. A column with links is read as well.
 - Lists with groups can show everything in one order, for example a film series that mixes films and series. Switch it in the menu of the list; film or series is then a tag on the entry.
 - Reading / watch lists show your own rating at the end of the row, for example 4/5.
+- Subtasks have a star and a link button in the list, like tasks.
 
 ### Fixed
 
 - Text typed right after Enter in the add window was sometimes lost.
+- After indenting a task it sometimes could not be opened until the page was reloaded.
+- Opening the menu of a task right after setting a date could show the date window again.
+
+### Changed
+
+- The scrollbar on a computer is narrow and follows the light or dark theme.
 
 ## [0.7.0] - 2026-12-28
 

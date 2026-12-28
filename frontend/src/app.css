@@ -167,7 +167,33 @@ h2 {
   letter-spacing: -0.02em;
 }
 
-/* Native controls (date pickers, scrollbars) follow a chosen theme too. */
+/* A narrow bar without track and arrows. Phones draw their own, which hides itself. */
+@media (hover: hover) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--ring) content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+  }
+  ::-webkit-scrollbar-corner {
+    background: none;
+  }
+  /* Firefox. Chrome knows these too, but would then ignore the rules above and show arrows. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ring) transparent;
+    }
+  }
+}
+
+/* Native controls (date pickers) follow a chosen theme too. */
 :root[data-theme='light'] {
   color-scheme: light;
 }

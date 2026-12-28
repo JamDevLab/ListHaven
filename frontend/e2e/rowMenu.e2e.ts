@@ -117,3 +117,40 @@ test('with the mouse, a task pulled to the right becomes a subtask, pulled back 
   await expect(titles.last()).toHaveText(second)
   await expect(subs).toHaveCount(0)
 })
+
+test('a subtask shows its star and its link', async ({ page }) => {
+  await page.goto('/')
+  const column = page.getByRole('region', { name: 'Tasks' })
+  await column.getByRole('button', { name: 'Add task' }).click()
+  for (const title of ['Films', 'Iron Man']) {
+    await page.locator('#add-title').fill(title)
+    await page.keyboard.press('Enter')
+    await expect(column.locator('.ttl', { hasText: title })).toBeVisible()
+  }
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('dialog')).toHaveCount(0)
+  const lower = (await column.locator('.ttl').last().textContent())!
+  await column.locator('[data-task-id]', { hasText: lower }).focus()
+  await page.keyboard.press('Tab')
+  const sub = column.locator('.subs .row', { hasText: lower })
+  await sub.locator('[data-task-id]').click()
+  await page.getByRole('textbox', { name: 'Link' }).fill('https://example.org/film')
+  await page.keyboard.press('Tab')
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('dialog')).toHaveCount(0)
+
+  await expect(sub.getByRole('link')).toHaveAttribute('href', 'https://example.org/film')
+  await sub.hover()
+  await sub.getByRole('button', { name: 'Star' }).click()
+  await expect(sub.getByRole('button', { name: 'Remove star' })).toHaveAttribute('aria-pressed', 'true')
+  if (process.env.SHOTS) await page.screenshot({ path: '../.tools/subtask.png' })
+
+  // Chrome can leave the inside of a CSS container dead to clicks after `inert` was lifted, so no row may be in one.
+  const inContainer = await column.locator('[data-task-id]').evaluateAll((rows) =>
+    rows.some((row) => {
+      for (let el = row.parentElement; el; el = el.parentElement) if (getComputedStyle(el).containerType !== 'normal') return true
+      return false
+    }),
+  )
+  expect(inContainer).toBe(false)
+})

@@ -66,7 +66,6 @@
   const due = $derived(task.dueDate ? dueLabel(task.dueDate, task.dueTime) : null)
   const Icon = $derived(itemIcon(task))
   const own = $derived(tagsOf(task, tags))
-  const url = $derived(webUrl(task.attrs.link))
   const quantity = $derived(quantityText(task.attrs))
   const firstLine = (note?: string) => note?.split('\n').find((l) => l.trim())?.replace(/[*_`#>]/g, '')
 
@@ -158,6 +157,20 @@
   {/if}
 {/snippet}
 
+{#snippet link(x: Task)}
+  {@const url = webUrl(x.attrs.link)}
+  {#if url && selected === undefined}
+    <a class="star link" href={url} target="_blank" rel="noopener noreferrer" draggable="false" aria-label={t('task.openLink', { host: linkHost(url) })} title={linkHost(url)}><IconLink size={17} /></a>
+  {/if}
+{/snippet}
+
+{#snippet star(x: Task)}
+  {@const on = starred.has(x.id)}
+  <button class="star" aria-pressed={on} aria-label={t(on ? 'task.unstar' : 'task.star')} onclick={() => tasks.setStar(x.id, !on)}>
+    {#if on}<IconStarFilled size={17} />{:else}<IconStar size={17} />{/if}
+  </button>
+{/snippet}
+
 {#snippet ring(t: Task, pct: number, label: string)}
   <button class="cb" role="checkbox" aria-checked={t.done} aria-label={label} disabled={readOnly}
     onclick={(e) => toggle(e.currentTarget.parentElement!, t)}
@@ -179,42 +192,35 @@
     {/if}
     {#if shopping}<span class="itile"><Icon size={20} /></span>{/if}
     <button class="body tap" data-task-id={task.id} onclick={() => (onselect ? onselect() : route.openTask(task.id))} onkeydown={(e) => key(e, task, false)}>
-      <span class="ttl"><span>{task.title}</span></span>
-      {#if firstLine(task.note)}<span class="note">{firstLine(task.note)}</span>{/if}
-      {#if place || quantity || subs.length || due || task.rrule}
-        <span class="meta">
-          {#if place}<span>{place}</span>{/if}
-          {#if quantity}<span>{quantity}</span>{/if}
-          {#if subs.length}
-            <span aria-label={t('task.subtaskProgress', { done: doneSubs, total: subs.length })}>
-              <IconSubtask size={13} />{doneSubs}/{subs.length}
-            </span>
-          {/if}
-          {#if due}<span class={task.done ? '' : due.state}>{due.text}</span>{/if}
-          {#if task.rrule}<span aria-label={t('task.repeats')}><IconRepeat size={13} /></span>{/if}
-        </span>
-      {/if}
-      {@render labels(own, kind, rating)}
+      <span class="text">
+        <span class="ttl"><span>{task.title}</span></span>
+        {#if firstLine(task.note)}<span class="note">{firstLine(task.note)}</span>{/if}
+        {#if place || quantity || subs.length || due || task.rrule}
+          <span class="meta">
+            {#if place}<span>{place}</span>{/if}
+            {#if quantity}<span>{quantity}</span>{/if}
+            {#if subs.length}
+              <span aria-label={t('task.subtaskProgress', { done: doneSubs, total: subs.length })}>
+                <IconSubtask size={13} />{doneSubs}/{subs.length}
+              </span>
+            {/if}
+            {#if due}<span class={task.done ? '' : due.state}>{due.text}</span>{/if}
+            {#if task.rrule}<span aria-label={t('task.repeats')}><IconRepeat size={13} /></span>{/if}
+          </span>
+        {/if}
+        {@render labels(own, kind, rating)}
+      </span>
     </button>
     {@render pic(task)}
     {@render who(task)}
-    {#if url && selected === undefined}
-      <a class="star link" href={url} target="_blank" rel="noopener noreferrer" draggable="false" aria-label={t('task.openLink', { host: linkHost(url) })} title={linkHost(url)}><IconLink size={17} /></a>
-    {/if}
+    {@render link(task)}
     {#if listedSubs.length && selected === undefined}
       <button class="exp" aria-expanded={expanded} aria-label={t(expanded ? 'task.collapse' : 'task.expand')} onclick={ontoggle}>
         <IconChevronDown size={15} />
       </button>
     {/if}
     {@render more(task, { indent: canIndent && !task.done && !subs.length && hasTaskAbove ? () => indent(task.id) : undefined })}
-    <button
-      class="star"
-      aria-pressed={starred.has(task.id)}
-      aria-label={t(starred.has(task.id) ? 'task.unstar' : 'task.star')}
-      onclick={() => tasks.setStar(task.id, !starred.has(task.id))}
-    >
-      {#if starred.has(task.id)}<IconStarFilled size={17} />{:else}<IconStar size={17} />{/if}
-    </button>
+    {@render star(task)}
   </div>
 
   {#if expanded && listedSubs.length}
@@ -225,16 +231,20 @@
           <div class="row tapline" {@attach canIndent && swipe({ enabled: () => true, right: () => {}, left: () => outdent(sub.id), can: (side) => side === 'left' })} {@attach !readOnly && hold(openMove(sub))}>
             {@render ring(sub, 0, t(sub.done ? 'task.markOpen' : 'task.markDone', { title: sub.title }))}
             <button class="body tap" data-task-id={sub.id} onclick={() => route.openTask(sub.id)} onkeydown={(e) => key(e, sub, true)}>
-              <span class="ttl"><span>{sub.title}</span></span>
-              {#if sub.dueDate}
-                {@const d = dueLabel(sub.dueDate, sub.dueTime)}
-                <span class="meta"><span class={sub.done ? '' : d.state}>{d.text}</span></span>
-              {/if}
-              {@render labels(tagsOf(sub, tags))}
+              <span class="text">
+                <span class="ttl"><span>{sub.title}</span></span>
+                {#if sub.dueDate}
+                  {@const d = dueLabel(sub.dueDate, sub.dueTime)}
+                  <span class="meta"><span class={sub.done ? '' : d.state}>{d.text}</span></span>
+                {/if}
+                {@render labels(tagsOf(sub, tags))}
+              </span>
             </button>
             {@render pic(sub)}
             {@render who(sub)}
+            {@render link(sub)}
             {@render more(sub, { outdent: canIndent ? () => outdent(sub.id) : undefined })}
+            {@render star(sub)}
           </div>
         </li>
       {/each}
@@ -244,7 +254,6 @@
 
 <style>
   .task {
-    container-type: inline-size;
     list-style: none;
     border-radius: 8px;
   }
@@ -364,6 +373,10 @@
     flex: 1;
     min-width: 0;
     padding: 6px 0;
+    /* On the button, not on the row: Chrome can leave the inside of a container dead to clicks after `inert` was lifted. */
+    container-type: inline-size;
+  }
+  .text {
     display: flex;
     flex-direction: column;
   }
@@ -435,8 +448,8 @@
     opacity: 0.6;
   }
   /* Where the row is wide enough (not in a board column), the tags stand at its end and take no line of their own. */
-  @container (min-width: 480px) {
-    .body:has(> .tags) {
+  @container (min-width: 380px) {
+    .text:has(> .tags) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) fit-content(45%);
       column-gap: 12px;

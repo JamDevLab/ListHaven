@@ -15,10 +15,17 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - CSV-Import in den Optionen: Du wählst, welchen Listentyp die neuen Listen bekommen. Eine Spalte mit Links wird jetzt auch gelesen.
 - Listen mit Gruppen können alles in einer Reihenfolge zeigen, zum Beispiel eine Filmreihe aus Filmen und Serien. Umschalten kannst du im Menü der Liste; Film oder Serie steht dann als Tag am Eintrag.
 - Lese-/Watchlisten zeigen deine eigene Bewertung am Ende der Zeile, zum Beispiel 4/5.
+- Unteraufgaben haben in der Liste einen Stern und einen Link-Knopf wie Aufgaben.
 
 ### Behoben
 
 - Text, den man im Fenster zum Hinzufügen direkt nach Enter tippte, ging manchmal verloren.
+- Nach dem Einrücken ließ sich eine Aufgabe manchmal erst nach dem Neuladen der Seite wieder öffnen.
+- Wer direkt nach dem Setzen eines Datums das Menü einer Aufgabe öffnete, sah manchmal noch einmal das Datumsfenster.
+
+### Geändert
+
+- Der Scrollbalken am Computer ist schmal und passt sich dem hellen oder dunklen Design an.
 
 ## [0.7.0] - 2026-12-28
 
