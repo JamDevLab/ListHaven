@@ -6,7 +6,7 @@ import { media } from '../listtypes/builtin'
 import { createSuggestionStore } from '../tasks/suggestionStore'
 import { createTaskStore } from '../tasks/taskStore'
 import { addPlanned, writePlan } from './plan'
-import { isTaken, parseLines } from './text'
+import { isTaken, parseEntries, parseLines } from './text'
 
 const titles = (text: string) => parseLines(text).map((x) => x.title)
 
@@ -85,4 +85,35 @@ it('opens a done item of a shopping list again instead of adding it twice, and u
   const milk = (await all()).find((x) => x.title === 'Milk')
   expect(milk).toMatchObject({ done: true, doneBy: 'me', attrs: {} })
   expect((await all()).map((x) => x.title).sort()).toEqual(['Bread', 'Milk'])
+})
+
+it('reads the text of a CSV file as its table, and a list that only has commas as lines', () => {
+  const imdb = 'Position,Const,Description,Title,Original Title,URL,Title Type\n1,tt0371746,"First, really",Iron Man,Iron Man,https://www.imdb.com/title/tt0371746,Movie\n2,tt0800080,,"The\nHulk",,not a link at all,Movie\n'
+  expect(parseEntries(imdb)).toMatchObject([
+    { title: 'Iron Man', note: 'First, really', attrs: { link: 'https://www.imdb.com/title/tt0371746' }, heading: false },
+    { title: 'The Hulk', note: 'not a link at all' },
+  ])
+  expect(parseEntries('Titel\tJahr\n2 kg Mehl\t2020', ['kg'])).toMatchObject([{ title: 'Mehl', attrs: { quantity: 2, unit: 'kg' } }])
+  expect(parseEntries('title;list\nA;Home\nB;Work').map((x) => [x.title, x.tags])).toEqual([['A', ['Home']], ['B', ['Work']]])
+  expect(parseEntries('Milk, Bread\nEggs').map((x) => x.title)).toEqual(['Milk, Bread', 'Eggs'])
+})
+
+it('adds date, note, star, tags and subtasks of a table; a subtask whose task is left out stands alone', async () => {
+  const db = new ListHavenDB('import-table')
+  const [listId] = await writePlan(db, { lists: [{ name: 'Home', tasks: [{ ...parseLines('Old')[0], tags: ['Urgent'] }] }] }, 'me')
+  const lines = parseEntries('TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,DATE\ntask,Call @urgent @phone,Ask Tim,1,1,2030-01-02\ntask,Number,,4,2,\ntask,Left out,,4,1,\ntask,Alone,,4,2,\n')
+  const undo = await addPlanned(db, listId, lines.filter((x) => x.title !== 'Left out'), 'me')
+  const all = () => createTaskStore(db, { userId: 'me' }).tasksOf(listId)
+  const find = async (title: string) => (await all()).find((x) => x.title === title)!
+  const tags = (await db.lists.get(listId))!.tags!
+  expect(tags.map((x) => x.name)).toEqual(['Urgent', 'phone'])
+  const call = await find('Call')
+  expect(call).toMatchObject({ note: 'Ask Tim', dueDate: '2030-01-02', parentId: null, attrs: { tags: tags.map((x) => x.id) } })
+  expect(await db.taskStars.get([call.id, 'me'])).toBeDefined()
+  expect((await find('Number')).parentId).toBe(call.id)
+  expect((await find('Alone')).parentId).toBeNull()
+  await undo()
+  expect((await all()).map((x) => x.title)).toEqual(['Old'])
+  const [other] = await writePlan(db, { lists: [{ name: 'New', tasks: lines.filter((x) => x.title === 'Alone') }] }, 'me')
+  expect(await db.tasks.where('listId').equals(other).toArray()).toMatchObject([{ title: 'Alone', parentId: null }])
 })

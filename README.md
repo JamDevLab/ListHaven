@@ -40,7 +40,7 @@ ListHaven is an app for tasks and shopping lists that you host yourself. Every d
 - **Calendar:** due tasks of all lists by month or week. The Android app can also show them in the phone's calendar app.
 - **Backup without a server:** all lists as one file, to import on another device. The Android app also saves one every day you open it, in a folder you choose.
 - **Large lists:** stays fast with 10,000 tasks in one list.
-- **Connections:** CalDAV for Tasks.org and Thunderbird, a REST API with tokens, server add-ons in Python, import from Google Tasks, Todoist and CSV files. You can also paste text into a new or existing list, one entry per line.
+- **Connections:** CalDAV for Tasks.org and Thunderbird, a REST API with tokens, server add-ons in Python, import from Google Tasks, Todoist and CSV files. You can also paste text or read a CSV file into a new or existing list, one entry per line.
 - English and German, light and dark.
 
 ## List types in pictures

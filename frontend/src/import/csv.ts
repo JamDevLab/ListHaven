@@ -1,5 +1,6 @@
 // Import of CSV files: a project exported from Todoist, or any table with a title column.
 import { parseDue } from '../tasks/parseDue'
+import { webUrl } from '../tasks/link'
 import { MAX_TEXT, newTask, type ImportPlan, type PlannedTask } from './plan'
 
 /** Accepted headings, in lower case. */
@@ -11,6 +12,7 @@ const HEADINGS = {
   time: ['time', 'due time', 'uhrzeit', 'zeit'],
   done: ['done', 'completed', 'status', 'erledigt'],
   tags: ['tags', 'labels', 'tag', 'label'],
+  link: ['link', 'url', 'website', 'adresse'],
 }
 type Column = keyof typeof HEADINGS
 const DONE = /^(true|1|x|yes|ja|done|completed|erledigt)$/i
@@ -56,6 +58,14 @@ function readRows(text: string): string[][] {
   return rows.filter((r) => r.some(Boolean))
 }
 
+const oneLine = (text: string) => text.replace(/\s+/g, ' ')
+
+/** Whether pasted text is a table: its first line has several columns, one of them the title. */
+export function isCsv(text: string): boolean {
+  const heading = readRows(text.trimStart().split(/\r?\n/, 1)[0])[0] ?? []
+  return heading.length > 1 && heading.some((h) => HEADINGS.title.includes(h.toLowerCase()))
+}
+
 /** Only when the whole text is a date: of "every 3 days" nothing may get lost. */
 function readDate(text: string, now: Date): Pick<PlannedTask, 'dueDate' | 'dueTime'> | null {
   const due = parseDue(`x ${text.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d).*$/, '$1 $2')}`, now)
@@ -92,7 +102,7 @@ function todoist(names: string[], rows: string[][], now: Date): PlannedTask[] {
   rows.forEach((row, i) => {
     const cell = (name: string) => row[names.indexOf(name)] ?? ''
     const type = cell('type').toLowerCase()
-    const content = cell('content')
+    const content = type === 'note' ? cell('content') : oneLine(cell('content'))
     if (type === 'section') section = content
     if (type === 'note' && tasks.length) addNote(tasks.at(-1)!, content)
     if (type !== 'task' || !content) return
@@ -122,9 +132,12 @@ function table(names: string[], rows: string[][], fallback: string, now: Date, r
   rows.forEach((row, i) => {
     const cell = (column: Column) => row[at[column]] ?? ''
     if (!cell('title')) return void report.skipped++
-    const task = newTask(i, cell('title'))
+    const task = newTask(i, oneLine(cell('title')))
     task.done = DONE.test(cell('done'))
     addNote(task, cell('note'))
+    const link = webUrl(cell('link'))
+    if (link) task.attrs = { link }
+    else addNote(task, cell('link'))
     setTags(task, cell('tags').split(/[,;]/))
     const date = `${cell('due')} ${cell('due') && cell('time')}`.trim()
     const due = readDate(date, now)

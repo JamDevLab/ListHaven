@@ -2,9 +2,11 @@
   // Text with one entry per line, and below it what becomes of each line; every line can be ticked or left out.
   import { quantityText } from '../app/app.svelte'
   import { t } from '../i18n/i18n'
-  import { clipboardText, isTaken, parseLines, type Line, type Pasted } from '../import/text'
+  import { clipboardText, isTaken, parseEntries, type Line, type Pasted } from '../import/text'
+  import { decodeCsv, isCsv, parseCsvTasks } from '../import/csv'
   import { normalize } from '../listtypes/suggestions'
   import { linkHost } from '../tasks/link'
+  import { dueLabel } from './format'
   import Dialog from './Dialog.svelte'
   import { unfold } from './motion'
 
@@ -25,17 +27,37 @@
 
   let text = $derived(value.text)
   let choice = $derived(value.choice)
-  const lines = $derived(parseLines(text, units))
+  let wrong = $state('')
+  const lines = $derived(parseEntries(text, units))
   const taken = $derived(lines.filter((line) => isTaken(line, choice, open)))
   const about = (line: Line) =>
     [
       line.heading && t('paste.heading'),
       open?.has(normalize(line.title)) && t('paste.already'),
       quantityText(line.attrs ?? {}),
+      line.dueDate && dueLabel(line.dueDate, line.dueTime).text,
+      line.tags?.join(', '),
       typeof line.attrs?.link === 'string' && linkHost(line.attrs.link),
     ]
       .filter(Boolean)
       .join(' · ')
+
+  /** The file's text goes into the field, so it can be changed there like pasted text. */
+  async function pick(input: HTMLInputElement) {
+    const file = input.files?.[0]
+    input.value = '' // the same file can be picked again
+    if (!file) return
+    wrong = ''
+    try {
+      const read = decodeCsv(new Uint8Array(await file.arrayBuffer()))
+      const { lists } = parseCsvTasks(read, file.name)
+      // With a single column it looks like plain lines, whose first would be the heading.
+      text = isCsv(read) ? read : lists.flatMap((l) => l.tasks.map((x) => x.title)).join('\n')
+      choice = {}
+    } catch {
+      wrong = t('import.csvWrong', { file: file.name })
+    }
+  }
 
   function paste(e: ClipboardEvent & { currentTarget: HTMLTextAreaElement }) {
     const el = e.currentTarget
@@ -54,6 +76,10 @@
     <textarea rows={lines.length ? 4 : 8} bind:value={text} onpaste={paste} aria-label={t('newList.paste')} aria-describedby="paste-hint" data-autofocus={value.text ? undefined : ''}></textarea>
   </label>
   <p id="paste-hint">{t('newList.entriesHint')}</p>
+  <!-- The file input stays hidden; the button opens its picker. -->
+  <input type="file" accept=".csv,text/csv" hidden onchange={(e) => pick(e.currentTarget)} />
+  <button type="button" class="secondary file" onclick={(e) => (e.currentTarget.previousElementSibling as HTMLInputElement).click()}>{t('paste.file')}</button>
+  {#if wrong}<p role="alert">{wrong}</p>{/if}
   {#if lines.length}
     <ul transition:unfold>
       {#each lines as line (line.key)}
@@ -151,6 +177,9 @@
   }
   .secondary {
     background: var(--tile);
+  }
+  .file {
+    margin-top: 10px;
   }
   .primary {
     background: var(--accent);

@@ -38,6 +38,7 @@
     if (saving || !lines.length) return // a double click adds them once
     saving = true
     const undo = await addPlanned(db, listId, lines, LOCAL_USER, own, type.suggestions ? suggestions : undefined)
+    await tasks.remindDue()
     if (lines.length <= 50) markUserChange() // more rows than that just show up
     buzz()
     onadded()

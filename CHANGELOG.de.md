@@ -9,9 +9,10 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 
 - Mehrere Einträge auf einmal einfügen, einer pro Zeile: beim Anlegen einer Liste, über das Menü einer Liste oder direkt im Feld zum Hinzufügen. Eine Vorschau zeigt, was erkannt wurde, und du kannst Zeilen weglassen. Aufzählungszeichen und Nummerierung werden entfernt, Links kommen ins Feld „Link“, und „Rückgängig“ nimmt alle zusammen zurück.
-- Ein Menü an jeder Aufgabe, wenn du mit der Maus arbeitest (drei Punkte neben dem Stern): an den Anfang verschieben, Datum setzen, Unteraufgabe hinzufügen, ein- oder ausrücken, löschen oder in eine andere Liste verschieben.
+- Ein Menü an jeder Aufgabe, wenn du mit der Maus arbeitest (drei Punkte neben dem Stern): an den Anfang verschieben, Datum setzen, Unteraufgabe hinzufügen, ein- oder ausrücken, löschen oder in eine andere Liste verschieben. Solange es offen ist, löscht die Entf-Taste die Aufgabe.
 - Mit der Maus eine Aufgabe ein Stück nach rechts ziehen macht sie zur Unteraufgabe der Aufgabe darüber, nach links hebt es wieder auf.
-- CSV-Import: Du wählst, welchen Listentyp die neuen Listen bekommen.
+- CSV-Dateien lassen sich auch beim Einfügen von Einträgen einlesen, für eine neue Liste oder in eine bestehende. Notiz, Datum, Link, Tags und Unteraufgaben bleiben erhalten.
+- CSV-Import in den Optionen: Du wählst, welchen Listentyp die neuen Listen bekommen. Eine Spalte mit Links wird jetzt auch gelesen.
 - Listen mit Gruppen können alles in einer Reihenfolge zeigen, zum Beispiel eine Filmreihe aus Filmen und Serien (Listeneinstellungen, „Reihenfolge und Aufräumen“).
 
 ## [0.7.0] - 2026-12-28

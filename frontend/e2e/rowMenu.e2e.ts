@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { newList } from './helpers'
+import { newList } from './helpers.ts'
 
 test('the three dots of a task: top, date, subtask, indent, another list, delete', async ({ page }) => {
   await page.goto('/')
@@ -71,6 +71,12 @@ test('the three dots of a task: top, date, subtask, indent, another list, delete
   await open(first)
   await menu.getByRole('menuitem', { name: 'Delete' }).click()
   await expect(row(first)).toHaveCount(0)
+  await open(last)
+  await page.keyboard.press('Delete')
+  await expect(menu).toHaveCount(0)
+  await expect(row(last)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(row(last)).toBeVisible()
 })
 
 test('with the mouse, a task pulled to the right becomes a subtask, pulled back to the left a task again', async ({ page }) => {

@@ -40,7 +40,7 @@ ListHaven ist eine App für Aufgaben und Einkaufslisten, die du selbst hostest. 
 - **Kalender:** fällige Aufgaben aller Listen nach Monat oder Woche. Die Android-App zeigt sie auf Wunsch auch in der Kalender-App des Handys.
 - **Backup ohne Server:** alle Listen als eine Datei, die du auf einem anderen Gerät importieren kannst. Die Android-App speichert außerdem an jedem Tag, an dem du sie öffnest, eine Datei in einem Ordner deiner Wahl.
 - **Große Listen:** bleibt auch mit 10.000 Aufgaben in einer Liste schnell.
-- **Verbindungen:** CalDAV für Tasks.org und Thunderbird, REST-API mit Tokens, Server-Add-ons in Python, Import aus Google Tasks, Todoist und CSV-Dateien. Text lässt sich auch in neue und bestehende Listen einfügen, ein Eintrag pro Zeile.
+- **Verbindungen:** CalDAV für Tasks.org und Thunderbird, REST-API mit Tokens, Server-Add-ons in Python, Import aus Google Tasks, Todoist und CSV-Dateien. Text und CSV-Dateien lassen sich auch in neue und bestehende Listen einfügen, ein Eintrag pro Zeile.
 - Deutsch und Englisch, hell und dunkel.
 
 ## Listentypen in Bildern

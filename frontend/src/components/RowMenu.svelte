@@ -56,6 +56,12 @@
       e.preventDefault()
       pick(() => {})()
     }
+    // Not a held key: it would go on deleting whatever is focused next.
+    if (e.key === 'Delete' && !e.repeat) {
+      e.preventDefault()
+      pick(() => deleteTask(task.id))()
+      return
+    }
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
     if (!step) return
     e.preventDefault()
@@ -80,7 +86,7 @@
     {#if task.parentId === null}<button role="menuitem" onclick={pick(addSubtask)}><IconSubtask size={18} />{t('detail.addSubtask')}</button>{/if}
     {#if indent}<button role="menuitem" onclick={pick(indent)}><IconIndent size={18} />{t('task.indent')}</button>{/if}
     {#if outdent}<button role="menuitem" onclick={pick(outdent)}><IconOutdent size={18} />{t('task.outdent')}</button>{/if}
-    <button role="menuitem" onclick={pick(() => deleteTask(task.id))}><IconTrash size={18} />{t('detail.delete')}</button>
+    <button role="menuitem" aria-keyshortcuts="Delete" onclick={pick(() => deleteTask(task.id))}><IconTrash size={18} />{t('detail.delete')}<kbd aria-hidden="true">{t('task.deleteKey')}</kbd></button>
     {#if targets.length > 1}
       <hr />
       <div role="group" aria-label={t('move.action')}>
@@ -130,6 +136,12 @@
   }
   button > :global(svg) {
     flex: none;
+    color: var(--muted);
+  }
+  kbd {
+    margin-left: auto;
+    font: inherit;
+    font-size: 12px;
     color: var(--muted);
   }
   .mark {

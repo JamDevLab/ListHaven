@@ -1,7 +1,8 @@
-// Import of plain text, e.g. a watching order copied from a web page: one line is one entry.
+// Import of plain text, e.g. a watching order copied from a web page: one line is one entry. Text of a CSV file is read as its table.
 import { parseLeadingQuantity } from '../listtypes/quantity'
 import { normalize } from '../listtypes/suggestions'
 import { webUrl } from '../tasks/link'
+import { isCsv, parseCsvTasks } from './csv'
 import { MAX_TEXT, newTask, type PlannedTask } from './plan'
 
 export interface Line extends PlannedTask {
@@ -42,6 +43,19 @@ export function parseLines(text: string, units?: readonly string[]): Line[] {
   })
   const list = lines.filter((x) => x.marked).length > lines.length / 2
   return lines.map(({ marked, ...line }) => ({ ...line, heading: line.heading || (list && !marked) }))
+}
+
+/** The entries of a pasted text or of a CSV file. All lists of a file go into one; their names become tags then, as sections do. */
+export function parseEntries(text: string, units?: readonly string[]): Line[] {
+  if (!isCsv(text)) return parseLines(text, units)
+  const { lists } = parseCsvTasks(text.trimStart(), '')
+  return lists.flatMap(({ name, tasks }) =>
+    tasks.map((task) => {
+      const { title, ...amount } = units ? parseLeadingQuantity(task.title, units) : task
+      const tags = lists.length > 1 ? [name, ...(task.tags ?? [])] : task.tags
+      return { ...task, title, ...(tags && { tags }), ...(units && { attrs: { ...amount, ...task.attrs } }), heading: false }
+    }),
+  )
 }
 
 /** Whether a line is taken over; `open` holds the normalized names that are on the list already. */

@@ -124,6 +124,22 @@ test('several lines pasted into the add field or from the menu go into the list'
   await paste.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(titles).toHaveText(['Thor', 'Loki'])
 
+  // A CSV file: refused without titles, otherwise its table is in the field and its columns are kept.
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: 'Paste entries' }).click()
+  const file = (name: string, text: string) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
+  await paste.locator('input[type=file]').setInputFiles(file('a.csv', 'x,y\n1,2\n'))
+  await expect(paste.getByRole('alert')).toHaveText('a.csv: there is no title column in it.')
+  await paste.locator('input[type=file]').setInputFiles(file('one.csv', 'title\nWong\n'))
+  await expect(paste.getByRole('checkbox')).toHaveCount(1)
+  await paste.locator('input[type=file]').setInputFiles(file('b.csv', 'title,url,tags,due\nAnt-Man,https://example.org/a,film,2030-01-02\nLoki,,,\n'))
+  await expect(paste.getByRole('alert')).toHaveCount(0)
+  await expect(paste.getByRole('checkbox', { name: /^Ant-Man .*2030.* film .*example.org/ })).toBeChecked()
+  if (process.env.SHOTS) await page.waitForTimeout(400).then(() => page.screenshot({ path: '../.tools/paste-csv.png' }))
+  await paste.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(titles).toHaveText(['Thor', 'Loki', 'Ant-Man'])
+  await expect(page.locator('[data-task-id]', { hasText: 'Ant-Man' })).toContainText('film')
+
   // One line is typed text, as before.
   await page.getByRole('button', { name: 'Add task' }).click()
   await pasteInto(page.locator('#add-title'), 'Only one line')

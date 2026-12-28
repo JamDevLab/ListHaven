@@ -1,12 +1,12 @@
 <script lang="ts">
   // Asks for name, type and settings of a new list.
-  import { db, text } from '../app/app.svelte'
+  import { db, tasks, text } from '../app/app.svelte'
   import { live } from '../app/live.svelte'
   import { LOCAL_USER } from '../db/db'
   import { t } from '../i18n/i18n'
   import { IconChevronDown, IconChevronRight, IconChevronUp } from '../icons/ui'
   import { writePlan } from '../import/plan'
-  import { isTaken, parseLines, type Pasted } from '../import/text'
+  import { isTaken, parseEntries, type Pasted } from '../import/text'
   import type { ListChoices } from '../lists/listStore'
   import { listIcon, typeIcon, typeIconName } from '../lists/typeIcons'
   import { builtinListTypes } from '../listtypes/builtin'
@@ -36,7 +36,7 @@
   const Icon = $derived(listIcon({ listType: type.id, icon: icon }))
   const quantities = live(() => 0, () => quantityFromTitle(db), true)
   const units = $derived(quantities.current ? type.fields.find((f) => f.key === 'unit')?.options : undefined)
-  const entries = $derived(parseLines(pasted.text, units).filter((line) => isTaken(line, pasted.choice)))
+  const entries = $derived(parseEntries(pasted.text, units).filter((line) => isTaken(line, pasted.choice)))
   let creating = false
 
   async function create(e: SubmitEvent) {
@@ -47,6 +47,7 @@
     const resets = type.reset && type.reset !== 'manual' // it may have been set for a type picked before
     const plan = { lists: [{ name: name.trim() || text(type.name), tasks: entries }] }
     const [listId] = await writePlan(db, plan, LOCAL_USER, { listType: type.id, ...rest, ...(resets && resetEvery && { resetEvery }), ...(icon && { icon }) }, { groupId, pinned })
+    await tasks.remindDue()
     onclose()
     oncreated(listId)
   }
