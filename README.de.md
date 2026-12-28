@@ -45,6 +45,9 @@ ListHaven ist eine App für Aufgaben und Einkaufslisten, die du selbst hostest. 
 
 ## Listentypen in Bildern
 
+<details>
+<summary>Bilder zeigen: Board, Routine, Packliste, Checkliste, Lese- und Watchliste</summary>
+
 Ein Board im Browser:
 
 ![Ein Board mit den Spalten Offen, In Arbeit und Erledigt](docs/screenshots/de/board-wide-light.png)
@@ -60,6 +63,8 @@ Eine Routine, eine Packliste und eine Checkliste am Handy. Abgehakte Punkte eine
 Eine Lese- und Watchliste, nach Art sortiert:
 
 ![Eine Liste mit Büchern, Filmen und einem Podcast](docs/screenshots/de/media-wide-light.png)
+
+</details>
 
 ## Datenschutz
 

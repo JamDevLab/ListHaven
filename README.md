@@ -45,6 +45,9 @@ ListHaven is an app for tasks and shopping lists that you host yourself. Every d
 
 ## List types in pictures
 
+<details>
+<summary>Show pictures: board, routine, packing list, checklist, reading and watch list</summary>
+
 A board in the browser:
 
 ![A board with the columns To do, In progress and Done](docs/screenshots/en/board-wide-light.png)
@@ -60,6 +63,8 @@ A routine, a packing list and a checklist on a phone. Ticked steps of a routine 
 A reading and watch list, grouped by kind:
 
 ![A list with books, films and a podcast](docs/screenshots/en/media-wide-light.png)
+
+</details>
 
 ## Privacy
 
