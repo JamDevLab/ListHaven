@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-28
+
 ### Behoben
 
 - Der Text in Dropdowns sitzt mittig.
