@@ -117,7 +117,7 @@ Open http://localhost:8080, go to Options → Account & sync and create the firs
 
 **Web app on phone or computer:** open your server's `https://` address in the browser and choose "Install app" (on iOS: Share → Add to Home Screen). Installed with Chrome or Edge, it also appears in the share menu. It needs your own domain with a certificate or a Tailscale address (`https://….ts.net`). Over `http://` with an IP address, browsers allow neither installing it nor offline use or notifications.
 
-**Android:** install the APK from the [releases page](https://github.com/JamDevLab/ListHaven/releases/latest), then enter your server's address (`https://…`) under Options → Account & sync.
+**Android** (8 or newer)**:** install the APK from the [releases page](https://github.com/JamDevLab/ListHaven/releases/latest), then enter your server's address (`https://…`) under Options → Account & sync.
 
 ## Configuration
 

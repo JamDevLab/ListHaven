@@ -13,7 +13,7 @@ cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 cryptography==51.0.1
-fastapi==0.168.4
+fastapi==0.168.5
 frozenlist==1.8.0
 h11==0.16.0
 http-ece==1.2.3

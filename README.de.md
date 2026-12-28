@@ -117,7 +117,7 @@ http://localhost:8080 öffnen und unter Optionen → Konto & Sync mit dem Einric
 
 **Web-App auf Handy oder PC:** Die `https://`-Adresse deines Servers im Browser öffnen und „App installieren“ wählen (auf iOS: Teilen → Zum Home-Bildschirm). Mit Chrome oder Edge installiert, steht sie auch im Teilen-Menü. Nötig ist eine eigene Domain mit Zertifikat oder eine Tailscale-Adresse (`https://….ts.net`). Über `http://` mit einer IP-Adresse erlauben Browser weder die Installation noch Offline-Nutzung oder Benachrichtigungen.
 
-**Android:** Die APK von der [Releases-Seite](https://github.com/JamDevLab/ListHaven/releases/latest) installieren und unter Optionen → Konto & Sync die Adresse deines Servers (`https://…`) eintragen.
+**Android** (ab Version 8)**:** Die APK von der [Releases-Seite](https://github.com/JamDevLab/ListHaven/releases/latest) installieren und unter Optionen → Konto & Sync die Adresse deines Servers (`https://…`) eintragen.
 
 ## Konfiguration
 

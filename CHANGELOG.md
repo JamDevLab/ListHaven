@@ -9,6 +9,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 
 - In a collection the photo comes first: large in the details of an entry, and right below the title when you add one. An entry with a photo no longer needs a title.
+- The Android app needs Android 8 or newer (before: Android 7), because Capacitor 9 no longer supports Android 7.
 
 ## [0.8.0] - 2026-12-28
 

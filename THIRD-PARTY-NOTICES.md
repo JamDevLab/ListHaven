@@ -25,7 +25,7 @@ The build collects versions, copyright notices and full license texts of all bun
 | Component | License |
 |---|---|
 | [Capacitor Android](https://capacitorjs.com) | MIT |
-| [Apache Cordova Android](https://cordova.apache.org), [AndroidX](https://developer.android.com/jetpack/androidx) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [AndroidX](https://developer.android.com/jetpack/androidx) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
 ## Server (Docker image only)
 

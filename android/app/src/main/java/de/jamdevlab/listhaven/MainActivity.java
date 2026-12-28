@@ -1,10 +1,11 @@
 package de.jamdevlab.listhaven;
 
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
+
+import androidx.activity.EdgeToEdge;
 
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
@@ -28,13 +29,14 @@ public class MainActivity extends BridgeActivity {
         bridgeBuilder.addWebViewListener(new WebViewListener() {
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                if (Build.VERSION.SDK_INT < 26 || detail.didCrash()) return false; // the page could crash again and again
+                if (detail.didCrash()) return false; // the page could crash again and again
                 pageGone = true;
                 if (visible) recreate();
                 return true; // without this Android would end the whole app, often just when it is opened again
             }
         });
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         if (savedInstanceState == null) deleteCameraFiles();
     }
 

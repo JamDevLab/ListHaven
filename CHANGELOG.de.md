@@ -9,6 +9,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Geändert
 
 - In einer Sammlung steht das Foto vorn: groß in den Details eines Eintrags und beim Hinzufügen direkt unter dem Titel. Ein Eintrag mit Foto braucht keinen Titel mehr.
+- Die Android-App braucht jetzt mindestens Android 8 (vorher Android 7), weil Capacitor 9 Android 7 nicht mehr unterstützt.
 
 ## [0.8.0] - 2026-12-28
 
