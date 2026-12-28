@@ -8,7 +8,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ### Neu
 
-- Neue Liste: Einträge als Text einfügen, einer pro Zeile, bei jedem Listentyp. Aufzählungszeichen und Nummerierung werden entfernt.
+- Mehrere Einträge auf einmal einfügen, einer pro Zeile: beim Anlegen einer Liste, über das Menü einer Liste oder direkt im Feld zum Hinzufügen. Eine Vorschau zeigt, was erkannt wurde, und du kannst Zeilen weglassen. Aufzählungszeichen und Nummerierung werden entfernt, Links kommen ins Feld „Link“, und „Rückgängig“ nimmt alle zusammen zurück.
 - CSV-Import: Du wählst, welchen Listentyp die neuen Listen bekommen.
 - Listen mit Gruppen können alles in einer Reihenfolge zeigen, zum Beispiel eine Filmreihe aus Filmen und Serien (Listeneinstellungen, „Reihenfolge und Aufräumen“).
 

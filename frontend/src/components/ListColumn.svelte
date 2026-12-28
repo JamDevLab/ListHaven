@@ -23,6 +23,7 @@
   import Board from './Board.svelte'
   import ListSettings from './ListSettings.svelte'
   import MoveDialog from './MoveDialog.svelte'
+  import PasteInto from './PasteInto.svelte'
   import ShoppingTiles from './ShoppingTiles.svelte'
   import TaskRow from './TaskRow.svelte'
 
@@ -154,6 +155,7 @@
 
   let settingsOpen = $state(false)
   let menuOpen = $state(false)
+  let pasting = $state(false)
   let expanded = $state<Record<string, boolean>>({})
   let hint = $state(claimSwipeHint())
 
@@ -286,6 +288,7 @@
           <button role="menuitem" onclick={() => ((settingsOpen = true), (menuOpen = false))}>{t('list.settings')}</button>
           <button role="menuitem" onclick={duplicate}>{t('list.duplicate')}</button>
           {#if !readOnly}
+            <button role="menuitem" onclick={() => (pasting = true)}>{t('newList.paste')}</button>
             <button role="menuitem" disabled={!items.current.length} onclick={() => (selected = new SvelteSet())}>{t('select.start')}</button>
           {/if}
           {#if !readOnly && type.reset}
@@ -358,6 +361,8 @@
     {/if}
   </div>
 </section>
+
+{#if pasting}<PasteInto {listId} own={mine ? { assignee: LOCAL_USER } : {}} onclose={() => (pasting = false)} />{/if}
 
 <style>
   .col {

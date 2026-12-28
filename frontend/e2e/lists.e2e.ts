@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { newShoppingList, newList } from './helpers.js'
 
 async function addTasks(page: Page, ...titles: string[]) {
@@ -54,13 +54,6 @@ test('a pasted watching order becomes a list, films and series mixed in one orde
   await expect(paste.getByRole('textbox')).toBeFocused()
   await paste.getByRole('textbox').fill('1. First film\n2. A series\n\n3. Second film')
   await expect(paste.getByText('Entries: 3')).toBeVisible()
-  if (process.env.SHOTS) {
-    await page.screenshot({ path: '../.tools/paste.png' })
-    await page.setViewportSize({ width: 390, height: 780 })
-    await page.waitForTimeout(300)
-    await page.screenshot({ path: '../.tools/paste-phone.png' })
-    await page.setViewportSize({ width: 1280, height: 800 })
-  }
   await paste.getByRole('button', { name: 'Use these' }).click()
   await expect(paste).toHaveCount(0)
   await expect(dialog.getByRole('button', { name: 'Entries: 3' })).toBeVisible()
@@ -82,6 +75,59 @@ test('a pasted watching order becomes a list, films and series mixed in one orde
   await expect(titles).toHaveText(['First film', 'A series', 'Second film'])
   await expect(page.getByRole('button', { name: /^A series Series/ })).toHaveCount(1)
   if (process.env.SHOTS) await page.keyboard.press('Escape'), await page.keyboard.press('Escape'), await page.waitForTimeout(400), await page.screenshot({ path: '../.tools/saga.png' })
+})
+
+test('several lines pasted into the add field or from the menu go into the list', async ({ page }) => {
+  await page.goto('/')
+  await addTasks(page, 'Thor')
+  /** What a browser hands over for text copied from a web page: the plain text has no bullets and no addresses. */
+  const pasteInto = (field: Locator, plain: string, html = '') =>
+    field.evaluate((el, [plain, html]) => {
+      const data = new DataTransfer()
+      data.setData('text/plain', plain)
+      if (html) data.setData('text/html', html)
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+    }, [plain, html])
+  const paste = page.getByRole('dialog', { name: 'Paste entries' })
+  const titles = page.locator('[data-list] .ttl')
+
+  await page.getByRole('button', { name: 'Add task' }).click()
+  await pasteInto(
+    page.locator('#add-title'),
+    'Phase 2\nIron Man 3 (2013)\nThor\nDaredevil',
+    '<h3>Phase 2</h3>\n<ul>\n <li>„<a href="https://example.org/iron-man">Iron\n Man 3</a>“ (2013)</li><li><p>Thor</p></li><li>Daredevil<script>x</script></li></ul>',
+  )
+  await expect(paste.getByRole('checkbox')).toHaveCount(4)
+  await expect(paste.getByRole('checkbox', { name: 'Phase 2 heading' })).not.toBeChecked()
+  await expect(paste.getByRole('checkbox', { name: 'Iron Man 3 (2013) example.org' })).toBeChecked()
+  await expect(paste.getByRole('checkbox', { name: 'Thor already on the list' })).not.toBeChecked()
+  await expect(paste.getByText('Entries: 2')).toBeVisible()
+  if (process.env.SHOTS) {
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: '../.tools/paste.png' })
+    await page.setViewportSize({ width: 390, height: 780 })
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: '../.tools/paste-phone.png' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+  }
+  await paste.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(titles).toHaveText(['Thor', 'Iron Man 3 (2013)', 'Daredevil'])
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(titles).toHaveText(['Thor'])
+
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: 'Paste entries' }).click()
+  await expect(paste.getByRole('button', { name: 'Add', exact: true })).toBeDisabled()
+  await paste.getByRole('textbox').fill('Loki\nHulk')
+  await paste.getByRole('checkbox', { name: 'Hulk' }).uncheck()
+  await paste.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(titles).toHaveText(['Thor', 'Loki'])
+
+  // One line is typed text, as before.
+  await page.getByRole('button', { name: 'Add task' }).click()
+  await pasteInto(page.locator('#add-title'), 'Only one line')
+  await expect(paste).toHaveCount(0)
 })
 
 test('a deleted task can be restored in the list settings', async ({ page }) => {

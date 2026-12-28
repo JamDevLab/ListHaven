@@ -3,8 +3,10 @@ import { expect, it } from 'vitest'
 import { ListHavenDB } from '../db/db'
 import { arrangeTasks } from '../listtypes/arrange'
 import { media } from '../listtypes/builtin'
-import { writePlan } from './plan'
-import { parseLines } from './text'
+import { createSuggestionStore } from '../tasks/suggestionStore'
+import { createTaskStore } from '../tasks/taskStore'
+import { addPlanned, writePlan } from './plan'
+import { isTaken, parseLines } from './text'
 
 const titles = (text: string) => parseLines(text).map((x) => x.title)
 
@@ -29,4 +31,58 @@ it('writes them in their order into a list of the wanted type', async () => {
   expect(await db.listMembers.get([listId, 'me'])).toMatchObject({ pinned: true })
   const { sections } = arrangeTasks(await db.tasks.toArray(), media)
   expect(sections.flatMap((s) => s.tasks.map((n) => n.task.title))).toEqual(names)
+})
+
+it('takes links and quotation marks out of the title and leaves headings out', () => {
+  const lines = parseLines(`Phase 2 des MCU
+
+* „[Iron Man 3](https://www.kino.de/film/iron-man-3-2013/)“ (2013)
+* „Daredevil“ Staffel 1 (2015; Netflix-Serie)
+* [Thor](https://en.wikipedia.org/wiki/Thor_(film))
+* Loki https://example.org/loki`)
+  expect(lines.map((x) => [x.title, x.attrs?.link, x.heading])).toEqual([
+    ['Phase 2 des MCU', undefined, true],
+    ['Iron Man 3 (2013)', 'https://www.kino.de/film/iron-man-3-2013/', false],
+    ['Daredevil Staffel 1 (2015; Netflix-Serie)', undefined, false],
+    ['Thor', 'https://en.wikipedia.org/wiki/Thor_(film)', false],
+    ['Loki', 'https://example.org/loki', false],
+  ])
+  expect(lines.filter((x) => isTaken(x, { 'Phase 2 des MCU': true, Thor: false }, new Set(['loki']))).map((x) => x.title)).toEqual(['Phase 2 des MCU', 'Iron Man 3 (2013)', 'Daredevil Staffel 1 (2015; Netflix-Serie)'])
+})
+
+it('takes no line for a heading when most have no bullet, and no other address for a link', () => {
+  expect(parseLines('Milk\nBread\n- Eggs').some((x) => x.heading)).toBe(false)
+  expect(parseLines('[Click](javascript:alert(1))')[0]).toMatchObject({ title: '[Click](javascript:alert(1))' })
+  expect(parseLines('[Click](javascript:alert(1))')[0].attrs).toBeUndefined()
+})
+
+it('reads quantities only for lists that have them', () => {
+  expect(parseLines('- 1/2 kg Flour', ['kg'])[0]).toMatchObject({ title: 'Flour', attrs: { quantity: 0.5, unit: 'kg' } })
+  expect(parseLines('- 12 Monkeys')[0]).toMatchObject({ title: '12 Monkeys' })
+})
+
+it('adds them below the tasks of a list, in order, and one undo removes them all', async () => {
+  const db = new ListHavenDB('import-into')
+  const [listId] = await writePlan(db, { lists: [{ name: 'Saga', tasks: parseLines('First\nSecond') }] }, 'me')
+  const names = async () => (await createTaskStore(db, { userId: 'me' }).tasksOf(listId)).sort((a, b) => (a.position < b.position ? -1 : 1)).map((x) => x.title)
+  const undo = await addPlanned(db, listId, parseLines('Third\n[Fourth](https://example.org/4)'), 'me', { assignee: 'me' })
+  expect(await names()).toEqual(['First', 'Second', 'Third', 'Fourth'])
+  expect((await db.tasks.toArray()).find((x) => x.title === 'Fourth')?.attrs).toEqual({ assignee: 'me', link: 'https://example.org/4' })
+  await undo()
+  expect(await names()).toEqual(['First', 'Second'])
+})
+
+it('opens a done item of a shopping list again instead of adding it twice, and undo ticks it', async () => {
+  const db = new ListHavenDB('import-shopping')
+  const [listId] = await writePlan(db, { lists: [{ name: 'Shop', tasks: parseLines('[x] Milk\nBread') }] }, 'me', { listType: 'shopping' })
+  const store = createSuggestionStore(db)
+  const undo = await addPlanned(db, listId, parseLines('2 l milk\nEggs', ['l']), 'me', {}, store)
+  const all = () => createTaskStore(db, { userId: 'me' }).tasksOf(listId)
+  expect((await all()).map((x) => [x.title, x.done]).sort()).toEqual([['Bread', false], ['Eggs', false], ['Milk', false]])
+  expect((await all()).find((x) => x.title === 'Milk')?.attrs).toEqual({ quantity: 2, unit: 'l' })
+  expect((await store.forList(listId)).map((x) => x.name)).toContain('Eggs')
+  await undo()
+  const milk = (await all()).find((x) => x.title === 'Milk')
+  expect(milk).toMatchObject({ done: true, doneBy: 'me', attrs: {} })
+  expect((await all()).map((x) => x.title).sort()).toEqual(['Bread', 'Milk'])
 })

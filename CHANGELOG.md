@@ -8,7 +8,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
-- New list: paste entries as text, one per line, in any list type. Bullets and numbering are removed.
+- Paste several entries at once, one per line: when creating a list, from the menu of a list, or straight into the add field. A preview shows what was recognized and lets you leave lines out. Bullets and numbering are removed, links go into the "Link" field, and "Undo" takes all of them back.
 - CSV import: choose which list type the new lists get.
 - Lists with groups can show everything in one order, for example a film series that mixes films and series (List settings, "Order and clean-up").
 

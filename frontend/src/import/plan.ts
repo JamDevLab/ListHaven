@@ -3,6 +3,8 @@ import { generateNKeysBetween } from 'fractional-indexing'
 import type { ListHavenDB } from '../db/db'
 import { createListStore } from '../lists/listStore'
 import { addTag, type Tag } from '../lists/tags'
+import { normalize, type Suggestion } from '../listtypes/suggestions'
+import type { SuggestionStore } from '../tasks/suggestionStore'
 import type { Task } from '../tasks/task'
 
 /** The server takes at most 100 KB per field, and a character is up to 4 bytes in UTF-8; this only stops odd files. */
@@ -21,6 +23,8 @@ export interface PlannedTask {
   done: boolean
   doneAt?: string
   starred: boolean
+  /** Values of list fields, such as the link or a quantity. */
+  attrs?: Record<string, unknown>
 }
 
 export const newTask = (key: number, title: string): PlannedTask => ({ key: String(key), parentKey: null, title: title.slice(0, MAX_TEXT), done: false, starred: false })
@@ -63,7 +67,7 @@ export async function writePlan(db: ListHavenDB, plan: Pick<ImportPlan, 'lists'>
           title: t.title,
           done: t.done,
           position: keys[i],
-          attrs: t.tags?.length ? { tags: tagIds(t.tags) } : {},
+          attrs: { ...t.attrs, ...(t.tags?.length && { tags: tagIds(t.tags) }) },
           createdBy: userId,
           createdAt: now,
           ...(t.note && { note: t.note }),
@@ -76,4 +80,57 @@ export async function writePlan(db: ListHavenDB, plan: Pick<ImportPlan, 'lists'>
     }
     return listIds
   })
+}
+
+/**
+ * Adds planned entries (without tags and subtasks) below the tasks of a list, in one transaction; returns the undo.
+ * With `suggestions` (shopping lists) an item that is done there is opened again and every item is remembered, as when typed.
+ */
+export async function addPlanned(db: ListHavenDB, listId: string, planned: PlannedTask[], userId: string, own: Record<string, unknown> = {}, suggestions?: SuggestionStore): Promise<() => Promise<void>> {
+  await suggestions?.ensureFilled(listId)
+  const known = new Map((await suggestions?.forList(listId))?.map((s): [string, Suggestion] => [normalize(s.name), s]))
+  const now = new Date().toISOString()
+  const { added, reopened } = await db.transaction('rw', db.tasks, async () => {
+    const top = (await db.tasks.where('listId').equals(listId).toArray()).filter((x) => !x.deleted && x.parentId === null)
+    const doneBefore = new Map(suggestions && top.filter((x) => x.done).map((x) => [normalize(x.title), x]))
+    const last = top.reduce<string | null>((max, x) => (max === null || x.position > max ? x.position : max), null)
+    const keys = generateNKeysBetween(last, null, planned.length)
+    const reopened: Task[] = []
+    const added: Task[] = []
+    for (const [i, p] of planned.entries()) {
+      const name = normalize(p.title)
+      const old = p.done ? undefined : doneBefore.get(name)
+      if (old) {
+        doneBefore.delete(name)
+        reopened.push(old)
+        const { doneAt: _at, doneBy: _by, ...task } = old
+        await db.tasks.put({ ...task, done: false, attrs: { ...task.attrs, ...own, ...p.attrs } })
+        continue
+      }
+      const { icon, category } = known.get(name) ?? {}
+      added.push({
+        id: crypto.randomUUID(),
+        listId,
+        parentId: null,
+        title: p.title,
+        done: p.done,
+        position: keys[i],
+        attrs: { ...(category && { category }), ...own, ...p.attrs },
+        createdBy: userId,
+        createdAt: now,
+        ...(icon && { icon }),
+        ...(p.done && { doneAt: now, doneBy: userId }),
+      })
+    }
+    await db.tasks.bulkAdd(added)
+    return { added, reopened }
+  })
+  if (suggestions) for (const task of [...added, ...reopened]) await suggestions.noteUse(task)
+  return () =>
+    db.transaction('rw', db.tasks, async () => {
+      await db.tasks.bulkUpdate([
+        ...added.map((x) => ({ key: x.id, changes: { deleted: true } })),
+        ...reopened.map((x) => ({ key: x.id, changes: { done: true, doneAt: x.doneAt, doneBy: x.doneBy, attrs: x.attrs } })),
+      ])
+    })
 }

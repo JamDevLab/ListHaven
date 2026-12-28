@@ -1,15 +1,17 @@
 <script lang="ts">
   // Asks for name, type and settings of a new list.
   import { db, text } from '../app/app.svelte'
+  import { live } from '../app/live.svelte'
   import { LOCAL_USER } from '../db/db'
   import { t } from '../i18n/i18n'
   import { IconChevronDown, IconChevronRight, IconChevronUp } from '../icons/ui'
   import { writePlan } from '../import/plan'
-  import { parseLines } from '../import/text'
+  import { isTaken, parseLines, type Pasted } from '../import/text'
   import type { ListChoices } from '../lists/listStore'
   import { listIcon, typeIcon, typeIconName } from '../lists/typeIcons'
   import { builtinListTypes } from '../listtypes/builtin'
   import { settings } from '../settings/settings.svelte'
+  import { quantityFromTitle } from '../settings/userSettings'
   import Dialog from './Dialog.svelte'
   import GroupSelect from './GroupSelect.svelte'
   import IconPicker from './IconPicker.svelte'
@@ -28,11 +30,13 @@
   let pinned = $state(false)
   let more = $state(false)
   let pasting = $state(false)
-  let entries = $state('')
-  const pasted = $derived(parseLines(entries))
+  let pasted = $state<Pasted>({ text: '', choice: {} })
   let picking = $state(false)
   const type = $derived(types.find((lt) => lt.id === picked) ?? types[0])
   const Icon = $derived(listIcon({ listType: type.id, icon: icon }))
+  const quantities = live(() => 0, () => quantityFromTitle(db), true)
+  const units = $derived(quantities.current ? type.fields.find((f) => f.key === 'unit')?.options : undefined)
+  const entries = $derived(parseLines(pasted.text, units).filter((line) => isTaken(line, pasted.choice)))
   let creating = false
 
   async function create(e: SubmitEvent) {
@@ -41,7 +45,7 @@
     creating = true
     const { resetEvery, ...rest } = choices
     const resets = type.reset && type.reset !== 'manual' // it may have been set for a type picked before
-    const plan = { lists: [{ name: name.trim() || text(type.name), tasks: pasted }] }
+    const plan = { lists: [{ name: name.trim() || text(type.name), tasks: entries }] }
     const [listId] = await writePlan(db, plan, LOCAL_USER, { listType: type.id, ...rest, ...(resets && resetEvery && { resetEvery }), ...(icon && { icon }) }, { groupId, pinned })
     onclose()
     oncreated(listId)
@@ -71,7 +75,7 @@
       </div>
     </fieldset>
     <button type="button" class="more" aria-haspopup="dialog" onclick={() => (pasting = true)}>
-      {pasted.length ? t('newList.entries', { n: pasted.length }) : t('newList.paste')}
+      {entries.length ? t('newList.entries', { n: entries.length }) : t('newList.paste')}
       <IconChevronRight size={16} />
     </button>
     <button type="button" class="more" aria-expanded={more} onclick={() => (more = !more)}>
@@ -96,9 +100,11 @@
 </Dialog>
 {#if pasting}
   <PasteDialog
-    value={entries}
-    onsave={(text) => {
-      entries = text
+    value={pasted}
+    {units}
+    action={t('newList.take')}
+    onsave={(value) => {
+      pasted = value
       pasting = false
     }}
     onclose={() => (pasting = false)}

@@ -16,6 +16,8 @@
   import FieldInput from './FieldInput.svelte'
   import PhotoPick from './PhotoPick.svelte'
   import { photoOf } from '../photos/photo'
+  import PasteInto from './PasteInto.svelte'
+  import { clipboardText, parseLines } from '../import/text'
   import IconPicker from './IconPicker.svelte'
   import SuggestionDialog from './SuggestionDialog.svelte'
   import TagPick from './TagPick.svelte'
@@ -176,6 +178,15 @@
     pressTimer = setTimeout(() => ((longPressed = true), (editing = s)), 600)
   }
 
+  /** Text of several lines, opened in a window of its own instead of being joined into one title. */
+  let pasting = $state<string | null>(null)
+  function paste(e: ClipboardEvent) {
+    const lines = clipboardText(e.clipboardData)
+    if (parseLines(lines).length < 2) return
+    e.preventDefault()
+    pasting = lines
+  }
+
   async function submit(e: SubmitEvent) {
     e.preventDefault()
     const due = spoken ?? { title: title.trim(), date: dueDate, time: dueTime, rrule }
@@ -237,6 +248,7 @@
           bind:value={title}
           oninput={() => (already = '')}
           onkeydown={keydown}
+          onpaste={paste}
         />
         <span id="add-completion" class="sr" role="status">{completion ? t('add.completion', { name: completion.name }) : ''}</span>
       </div>
@@ -317,6 +329,9 @@
   </form>
 </Dialog>
 
+{#if pasting !== null}
+  <PasteInto {listId} text={pasting} own={members.length > 1 ? mine() : {}} onclose={() => (pasting = null)} onadded={onadded ?? onclose} />
+{/if}
 {#if editing}<SuggestionDialog suggestion={editing} {type} onclose={() => (editing = null)} />{/if}
 {#if picking}
   <IconPicker
