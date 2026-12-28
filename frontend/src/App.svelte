@@ -7,6 +7,7 @@
   import AssignDialog from './components/AssignDialog.svelte'
   import PhotoView from './components/PhotoView.svelte'
   import MoveDialog from './components/MoveDialog.svelte'
+  import RowMenu from './components/RowMenu.svelte'
   import TaskDetail from './components/TaskDetail.svelte'
   import Intro from './components/Intro.svelte'
   import Shortcuts from './components/Shortcuts.svelte'
@@ -55,6 +56,7 @@
   {#if ui.move}
     <MoveDialog taskIds={[ui.move.id]} from={ui.move.listId} onclose={() => (ui.move = null)} onmoved={() => (ui.move = null)} />
   {/if}
+  {#if ui.rowMenu}<RowMenu {...ui.rowMenu} />{/if}
   {#if ui.photo}<PhotoView photo={ui.photo} onclose={() => (ui.photo = null)} />{/if}
   <Shortcuts />
   {#if ui.intro !== null && introFits}<Intro at={ui.intro} />{/if}

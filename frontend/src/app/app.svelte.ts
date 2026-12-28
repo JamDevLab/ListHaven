@@ -12,6 +12,7 @@ import { createPhotoStore } from '../photos/photoStore'
 import { photoCacheBytes } from '../settings/settings'
 import { settings } from '../settings/settings.svelte'
 import { createSuggestionStore } from '../tasks/suggestionStore'
+import type { Task } from '../tasks/task'
 import { createTaskStore } from '../tasks/taskStore'
 import { createSyncEngine, type SyncStatus } from '../sync/engine'
 import { formatRoute, parseRoute, type AcrossPage, type Route } from './route'
@@ -182,8 +183,18 @@ export async function seed(): Promise<void> {
   offerIntro()
 }
 
-/** UI state that is not in the address: which list the add dialog is open for, which task a held finger wants to move, the introduction, and the task that gets a new time. */
-export const ui = $state<{ photo: (Photo & { listId: string; title: string }) | null; assign: { listId: string; value?: string; onpick: (userId?: string) => void } | null; addFor: string | null; shared: ReturnType<typeof taskFromShare> | null; move: { id: string; listId: string } | null; intro: number | null; postpone: string | null }>({ photo: null, assign: null, addFor: null, shared: null, move: null, intro: introPending(), postpone: null })
+/** What the menu of a task row needs from the row. */
+export interface RowMenuFor {
+  task: Task
+  button: HTMLElement
+  /** The row is shown in the list's own order. */
+  sorted: boolean
+  indent?: () => unknown
+  outdent?: () => unknown
+}
+
+/** UI state that is not in the address: which list the add dialog is open for, which task a held finger wants to move, the introduction, the task that gets a new time, the open row menu, and the task whose details open at the field for a subtask. */
+export const ui = $state<{ photo: (Photo & { listId: string; title: string }) | null; assign: { listId: string; value?: string; onpick: (userId?: string) => void } | null; addFor: string | null; shared: ReturnType<typeof taskFromShare> | null; move: { id: string; listId: string } | null; intro: number | null; postpone: string | null; rowMenu: RowMenuFor | null; subtaskOf: string | null }>({ photo: null, assign: null, addFor: null, shared: null, move: null, intro: introPending(), postpone: null, rowMenu: null, subtaskOf: null })
 
 /** The address says it once: a reload shows only the task. */
 function takePostpone(): void {

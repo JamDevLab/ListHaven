@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconChevronDown, IconStar, IconStarFilled, IconSubtask, IconRepeat, IconLink } from '../icons/ui'
+  import { IconChevronDown, IconDots, IconStar, IconStarFilled, IconSubtask, IconRepeat, IconLink } from '../icons/ui'
   import IconCheck from '../icons/IconCheck.svelte'
   import Avatar from './Avatar.svelte'
   import { db, quantityText, route, tasks, ui } from '../app/app.svelte'
@@ -143,6 +143,15 @@
   {/if}
 {/snippet}
 
+{#snippet more(x: Task, level: { indent?: () => unknown; outdent?: () => unknown })}
+  {#if !readOnly && selected === undefined}
+    {@const open = ui.rowMenu?.task.id === x.id}
+    <button class="star more" aria-haspopup="menu" aria-expanded={open} aria-label={t('task.menu')} title={t('task.menu')}
+      onclick={(e) => (ui.rowMenu = open ? null : { task: x, button: e.currentTarget, sorted: canIndent && !x.done, ...level })}
+    ><IconDots size={17} /></button>
+  {/if}
+{/snippet}
+
 {#snippet ring(t: Task, pct: number, label: string)}
   <button class="cb" role="checkbox" aria-checked={t.done} aria-label={label} disabled={readOnly}
     onclick={(e) => toggle(e.currentTarget.parentElement!, t)}
@@ -154,7 +163,7 @@
 <div class="task" class:done={task.done} class:shop={shopping}>
   <div
     class="row tapline"
-    {@attach canIndent && swipe({ enabled: () => !task.done, right: () => indent(task.id), left: () => outdent(task.id) })}
+    {@attach canIndent && swipe({ enabled: () => !task.done, right: () => indent(task.id), left: () => outdent(task.id), can: (side) => side === 'right' && !subs.length && hasTaskAbove })}
     {@attach !readOnly && selected === undefined && hold(openMove(task))}
   >
     {#if selected === undefined}
@@ -191,6 +200,7 @@
         <IconChevronDown size={15} />
       </button>
     {/if}
+    {@render more(task, { indent: canIndent && !task.done && !subs.length && hasTaskAbove ? () => indent(task.id) : undefined })}
     <button
       class="star"
       aria-pressed={starred.has(task.id)}
@@ -206,7 +216,7 @@
       {#each listedSubs as sub (sub.id)}
         {@const id = sub.id}
         <li class="sr" class:done={sub.done} data-drop-id={ondrop ? id : undefined} {@attach ondrop && dragSort(id, ondrop, 'ul', onaway)} in:rowSlide out:rowSlide>
-          <div class="row tapline" {@attach canIndent && swipe({ enabled: () => true, right: () => {}, left: () => outdent(sub.id) })} {@attach !readOnly && hold(openMove(sub))}>
+          <div class="row tapline" {@attach canIndent && swipe({ enabled: () => true, right: () => {}, left: () => outdent(sub.id), can: (side) => side === 'left' })} {@attach !readOnly && hold(openMove(sub))}>
             {@render ring(sub, 0, t(sub.done ? 'task.markOpen' : 'task.markDone', { title: sub.title }))}
             <button class="body tap" data-task-id={sub.id} onclick={() => route.openTask(sub.id)} onkeydown={(e) => key(e, sub, true)}>
               <span class="ttl"><span>{sub.title}</span></span>
@@ -218,6 +228,7 @@
             </button>
             {@render pic(sub)}
             {@render who(sub)}
+            {@render more(sub, { outdent: canIndent ? () => outdent(sub.id) : undefined })}
           </div>
         </li>
       {/each}
@@ -487,8 +498,12 @@
     color: var(--accent);
     opacity: 1;
   }
-  .star:focus-visible {
+  .star:focus-visible,
+  .more[aria-expanded='true'] {
     opacity: 1;
+  }
+  .more[aria-expanded='true'] {
+    color: var(--ink);
   }
   @media (hover: hover) {
     .row:hover .star {
@@ -498,6 +513,10 @@
   @media (hover: none) {
     .star {
       opacity: 1;
+    }
+    /* Without a mouse: hold the row to move it, tap it for the rest. */
+    .more {
+      display: none;
     }
   }
   .itile {

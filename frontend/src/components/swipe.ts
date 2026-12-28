@@ -5,12 +5,18 @@ interface Handlers {
   enabled: () => boolean
   right: () => void
   left: () => void
+  /** Makes it work with the mouse too: which ways lead somewhere. The row only moves there. */
+  can?: (side: 'left' | 'right') => boolean
 }
 
 const THRESHOLD = 56
 const MAX_OFFSET = 72
+const INDENT = 32 // px a subtask stands further in; the mouse moves the row by just that
 
-/** Horizontal swipe on touch and pen; the row follows the finger and snaps back on release. */
+/**
+ * Horizontal swipe on touch and pen; the row follows the finger and snaps back on release.
+ * With the mouse it runs beside dragSort, which does nothing as long as the pointer is over the row it took: only there this counts.
+ */
 export const swipe =
   (h: Handlers): Attachment<HTMLElement> =>
   (el) => {
@@ -24,8 +30,32 @@ export const swipe =
       el.style.transform = ''
       el.style.transition = 'transform .15s'
     }
+    const mouseDown = (from: PointerEvent) => {
+      if (from.button !== 0 || !h.can) return
+      let side: 'left' | 'right' | null = null
+      const stop = new AbortController()
+      const { signal } = stop
+      const over = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect()
+        const by = e.clientX - from.clientX
+        const to = by > 0 ? 'right' : 'left'
+        side = Math.abs(by) >= INDENT && e.clientY >= r.top && e.clientY <= r.bottom && h.can!(to) ? to : null
+        el.style.transition = 'transform .15s'
+        el.style.transform = side ? `translateX(${side === 'right' ? INDENT : -INDENT}px)` : ''
+      }
+      const end = (e: PointerEvent) => {
+        stop.abort()
+        reset()
+        if (side && e.type === 'pointerup') h[side]()
+      }
+      // On the window: dragSort captures the pointer for the element around the row.
+      window.addEventListener('pointermove', over, { signal })
+      window.addEventListener('pointerup', end, { signal })
+      window.addEventListener('pointercancel', end, { signal })
+    }
     const down = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse' || !e.isPrimary || !h.enabled()) return
+      if (!e.isPrimary || !h.enabled()) return
+      if (e.pointerType === 'mouse') return mouseDown(e)
       id = e.pointerId
       startX = e.clientX
       startY = e.clientY

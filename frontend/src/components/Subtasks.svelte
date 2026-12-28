@@ -1,7 +1,7 @@
 <script lang="ts">
   // The subtasks in the details of a task, and the field for a new one with an optional note.
   import { IconChevronDown, IconSubtask } from '../icons/ui'
-  import { route, tasks } from '../app/app.svelte'
+  import { route, tasks, ui } from '../app/app.svelte'
   import { live } from '../app/live.svelte'
   import { t } from '../i18n/i18n'
   import type { Task } from '../tasks/task'
@@ -20,6 +20,8 @@
   $effect(() => {
     typed = !!(title.trim() || note.trim())
   })
+
+  $effect(() => () => void (ui.subtaskOf = null))
 
   async function add(e?: Event) {
     e?.preventDefault()
@@ -46,7 +48,7 @@
     {#if editable}
       <form onsubmit={add}>
         <div class="add">
-          <input aria-label={t('detail.addSubtask')} placeholder={t('detail.addSubtask')} autocomplete="off" bind:value={title} />
+          <input aria-label={t('detail.addSubtask')} placeholder={t('detail.addSubtask')} autocomplete="off" data-autofocus={ui.subtaskOf === task.id ? '' : undefined} bind:value={title} />
           {#if typed || noteOpen}
             <button type="button" class="note" in:popIn aria-expanded={noteOpen} aria-label={t('detail.subtaskNote')} title={t('detail.subtaskNote')} onclick={() => (noteOpen = !noteOpen)}><IconChevronDown size={18} /></button>
           {/if}

@@ -51,6 +51,10 @@ describe('adding and moving', () => {
     expect(await view()).toBe('B C A')
     await store.moveNextTo(c.id, b.id, 'before')
     expect(await view()).toBe('C B A')
+    await store.moveToTop(a.id)
+    expect(await view()).toBe('A C B')
+    await store.moveToTop(a.id)
+    expect(await view()).toBe('A C B')
   })
 
   it('moves a task into a group: next to a task, to the end or in place, and opens a done one', async () => {

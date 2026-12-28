@@ -176,6 +176,14 @@ export function createTaskStore(db: ListHavenDB, { userId, now = () => new Date(
       })
     },
 
+    /** Before all its siblings, and so first in its group too. */
+    async moveToTop(id: string): Promise<void> {
+      await db.transaction('rw', db.tasks, async () => {
+        const task = await get(id)
+        await db.tasks.update(id, { position: keyAfter(await siblings(task.listId, task.parentId, id), null) })
+      })
+    },
+
     /** Move a task into a group (`attrs[key]`), open; next to a task there, to the end, or leaving its place in the own order. */
     async moveToGroup(id: string, key: string, value: string, to: { id: string; place: 'before' | 'after' } | 'end' | 'keep'): Promise<void> {
       await db.transaction('rw', db.tasks, async () => {

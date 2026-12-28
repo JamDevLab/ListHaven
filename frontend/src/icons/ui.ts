@@ -1,5 +1,7 @@
 // The icons of the user interface: Material Design Icons (Pictogrammers), the only file that knows the icon set.
 import {
+  mdiFormatIndentDecrease,
+  mdiFormatIndentIncrease,
   mdiAccountMultipleOutline,
   mdiAccountOutline,
   mdiAirplane,
@@ -162,6 +164,8 @@ export const IconCode = /* @__PURE__ */ icon(mdiCodeTags)
 export const IconConfetti = /* @__PURE__ */ icon(mdiPartyPopper)
 export const IconDatabase = /* @__PURE__ */ icon(mdiDatabaseOutline)
 export const IconDeviceGamepad2 = /* @__PURE__ */ icon(mdiGamepadVariantOutline)
+export const IconIndent = /* @__PURE__ */ icon(mdiFormatIndentIncrease)
+export const IconOutdent = /* @__PURE__ */ icon(mdiFormatIndentDecrease)
 export const IconDots = /* @__PURE__ */ icon(mdiDotsHorizontal)
 export const IconDroplet = /* @__PURE__ */ icon(mdiWaterOutline)
 export const IconExternalLink = /* @__PURE__ */ icon(mdiOpenInNew)
