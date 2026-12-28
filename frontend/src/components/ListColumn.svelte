@@ -587,6 +587,23 @@
     margin: 0 -18px;
     padding: 0 18px 40px;
   }
+  /* With a mouse the scrollbar ends where the add field ends, right beside the rows. */
+  @media (hover: hover) and (min-width: 900px) {
+    .col:not(.wide) > .body {
+      margin-right: 0;
+      padding-right: 0;
+    }
+    .body::-webkit-scrollbar {
+      width: 9px;
+    }
+    .body::-webkit-scrollbar-thumb {
+      border-right: 0;
+      border-radius: 6px 3px 3px 6px / 6px;
+    }
+    .col:not(.wide) > .body :global(:focus-visible) {
+      outline-offset: -2px; /* outside it would be cut off at the edge */
+    }
+  }
   .body.swipes {
     padding-bottom: 0;
   }
