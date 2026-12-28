@@ -118,6 +118,7 @@
     display: grid;
     place-items: center;
     width: 46px;
+    padding: 0;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--bg);
