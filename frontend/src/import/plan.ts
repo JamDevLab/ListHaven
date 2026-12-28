@@ -23,6 +23,8 @@ export interface PlannedTask {
   starred: boolean
 }
 
+export const newTask = (key: number, title: string): PlannedTask => ({ key: String(key), parentKey: null, title: title.slice(0, MAX_TEXT), done: false, starred: false })
+
 export interface ImportPlan {
   lists: { name: string; tasks: PlannedTask[] }[]
   report: {
@@ -35,14 +37,16 @@ export interface ImportPlan {
   }
 }
 
+type Create = Parameters<ReturnType<typeof createListStore>['create']>
+
 /** Writes the planned lists and tasks in one transaction; the sync outbox records them like any change. */
-export async function writePlan(db: ListHavenDB, plan: ImportPlan, userId: string): Promise<string[]> {
+export async function writePlan(db: ListHavenDB, plan: Pick<ImportPlan, 'lists'>, userId: string, choices: Partial<Create[0]> = {}, own?: Create[1]): Promise<string[]> {
   const lists = createListStore(db, { userId })
   const now = new Date().toISOString()
   return db.transaction('rw', [db.lists, db.listMembers, db.tasks, db.taskStars], async () => {
     const listIds: string[] = []
     for (const planned of plan.lists) {
-      const list = await lists.create({ name: planned.name, listType: 'todo' })
+      const list = await lists.create({ listType: 'todo', ...choices, name: planned.name }, own)
       const tags = planned.tasks.flatMap((t) => t.tags ?? []).reduce(addTag, [] as Tag[])
       if (tags.length) await db.lists.update(list.id, { tags })
       const tagIds = (names: string[]) => tags.filter((x) => names.some((n) => n.toLowerCase() === x.name.toLowerCase())).map((x) => x.id)

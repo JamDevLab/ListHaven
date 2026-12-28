@@ -21,7 +21,7 @@ interface EntityDef {
 
 export const ENTITIES: Record<Entity, EntityDef> = {
   lists: {
-    fields: ['name', 'listType', 'extraFields', 'addToTop', 'deleteDoneAfterWeeks', 'categoryOrder', 'lastResetAt', 'resetEvery', 'tags', 'columns', 'categories', 'icon', 'photos', 'shoppingAt', 'shoppingBy', 'deleted'],
+    fields: ['name', 'listType', 'extraFields', 'addToTop', 'deleteDoneAfterWeeks', 'categoryOrder', 'lastResetAt', 'resetEvery', 'tags', 'columns', 'categories', 'icon', 'photos', 'grouped', 'shoppingAt', 'shoppingBy', 'deleted'],
     nullable: ['deleteDoneAfterWeeks'],
     serverFields: ['memberCount'],
     defaults: () => ({ extraFields: [], addToTop: true, deleteDoneAfterWeeks: null }),

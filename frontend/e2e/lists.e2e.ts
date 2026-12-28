@@ -43,6 +43,35 @@ test('New list asks for name and type; Escape creates nothing, an empty name tak
   await expect(page.getByRole('dialog', { name: 'List settings' }).getByRole('combobox', { name: 'List type' })).toHaveValue('packing')
 })
 
+test('a pasted watching order becomes a list, films and series mixed in one order', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New list' }).click()
+  const dialog = page.getByRole('dialog', { name: 'New list' })
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('Saga')
+  await dialog.getByRole('radio', { name: 'Reading / watch list' }).check()
+  await dialog.getByRole('button', { name: 'Paste entries' }).click()
+  await dialog.getByRole('textbox', { name: 'Entries' }).fill('1. First film\n2. A series\n\n3. Second film')
+  if (process.env.SHOTS) await page.screenshot({ path: '../.tools/paste.png' })
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  const titles = page.locator('[data-list] .ttl')
+  await expect(titles).toHaveText(['First film', 'A series', 'Second film'])
+
+  // Once the kinds are set the list has groups, unless it is told to keep one order.
+  for (const [title, kind] of [['First film', 'Film'], ['A series', 'Series'], ['Second film', 'Film']]) {
+    await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+    await page.getByRole('group', { name: 'Kind' }).getByRole('button', { name: kind }).click()
+    await page.keyboard.press('Escape')
+  }
+  await expect(titles).toHaveText(['First film', 'Second film', 'A series'])
+  await page.getByRole('button', { name: 'List menu' }).click()
+  await page.getByRole('menuitem', { name: 'List settings' }).click()
+  await page.getByRole('button', { name: 'Order and clean-up' }).click()
+  await page.getByRole('combobox', { name: 'Order' }).selectOption({ label: 'One order for everything' })
+  await expect(titles).toHaveText(['First film', 'A series', 'Second film'])
+  await expect(page.getByRole('button', { name: /^A series Series/ })).toHaveCount(1)
+  if (process.env.SHOTS) await page.keyboard.press('Escape'), await page.keyboard.press('Escape'), await page.waitForTimeout(400), await page.screenshot({ path: '../.tools/saga.png' })
+})
+
 test('a deleted task can be restored in the list settings', async ({ page }) => {
   await page.goto('/')
   await addTasks(page, 'Call Tom')

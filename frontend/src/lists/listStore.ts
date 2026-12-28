@@ -13,7 +13,7 @@ export interface ListEntry {
 }
 
 /** Settings that a list can already get when it is created. */
-export type ListChoices = Pick<List, 'icon' | 'addToTop' | 'deleteDoneAfterWeeks' | 'resetEvery' | 'photos'>
+export type ListChoices = Pick<List, 'icon' | 'addToTop' | 'deleteDoneAfterWeeks' | 'resetEvery' | 'photos' | 'grouped'>
 
 /** How long "is shopping" stands in a list. */
 export const SHOPPING_MS = 2 * 3600 * 1000
@@ -100,8 +100,8 @@ export function createListStore(db: ListHavenDB, { userId }: { userId: string })
       return db.transaction('rw', db.lists, db.listMembers, db.tasks, async () => {
         const from = await db.lists.get(listId)
         if (!from) throw new Error(`Unknown list ${listId}`)
-        const { listType, extraFields, addToTop, deleteDoneAfterWeeks, categoryOrder, resetEvery, tags, columns, categories, icon, photos } = from
-        const list: List = { id: crypto.randomUUID(), name, listType, extraFields, addToTop, deleteDoneAfterWeeks, ...(categoryOrder && { categoryOrder }), ...(resetEvery && { resetEvery }), ...(tags && { tags }), ...(columns && { columns }), ...(categories && { categories }), ...(icon && { icon }), ...(photos === false && { photos }) }
+        const { listType, extraFields, addToTop, deleteDoneAfterWeeks, categoryOrder, resetEvery, tags, columns, categories, icon, photos, grouped } = from
+        const list: List = { id: crypto.randomUUID(), name, listType, extraFields, addToTop, deleteDoneAfterWeeks, ...(categoryOrder && { categoryOrder }), ...(resetEvery && { resetEvery }), ...(tags && { tags }), ...(columns && { columns }), ...(categories && { categories }), ...(icon && { icon }), ...(photos === false && { photos }), ...(grouped === false && { grouped }) }
         await db.lists.add(list)
         await join(list.id, 'owner')
         await updateMember(list.id, { groupId: (await db.listMembers.get([listId, userId]))?.groupId ?? null })

@@ -1,8 +1,11 @@
 <script lang="ts">
   // Asks for name, type and settings of a new list.
-  import { lists, text } from '../app/app.svelte'
+  import { db, text } from '../app/app.svelte'
+  import { LOCAL_USER } from '../db/db'
   import { t } from '../i18n/i18n'
   import { IconChevronDown, IconChevronUp } from '../icons/ui'
+  import { writePlan } from '../import/plan'
+  import { parseLines } from '../import/text'
   import type { ListChoices } from '../lists/listStore'
   import { listIcon, typeIcon, typeIconName } from '../lists/typeIcons'
   import { builtinListTypes } from '../listtypes/builtin'
@@ -22,6 +25,8 @@
   let groupId = $state<string | null>(null)
   let pinned = $state(false)
   let more = $state(false)
+  let pasting = $state(false)
+  let entries = $state('')
   let picking = $state(false)
   const type = $derived(types.find((lt) => lt.id === picked) ?? types[0])
   const Icon = $derived(listIcon({ listType: type.id, icon: icon }))
@@ -33,9 +38,10 @@
     creating = true
     const { resetEvery, ...rest } = choices
     const resets = type.reset && type.reset !== 'manual' // it may have been set for a type picked before
-    const list = await lists.create({ name: name.trim() || text(type.name), listType: type.id, ...rest, ...(resets && resetEvery && { resetEvery }), ...(icon && { icon }) }, { groupId, pinned })
+    const plan = { lists: [{ name: name.trim() || text(type.name), tasks: parseLines(entries) }] }
+    const [listId] = await writePlan(db, plan, LOCAL_USER, { listType: type.id, ...rest, ...(resets && resetEvery && { resetEvery }), ...(icon && { icon }) }, { groupId, pinned })
     onclose()
-    oncreated(list.id)
+    oncreated(listId)
   }
 </script>
 
@@ -61,6 +67,19 @@
         {/each}
       </div>
     </fieldset>
+    <button type="button" class="more" aria-expanded={pasting} onclick={() => (pasting = !pasting)}>
+      {t('newList.paste')}
+      {#if pasting}<IconChevronUp size={16} />{:else}<IconChevronDown size={16} />{/if}
+    </button>
+    {#if pasting}
+      <div class="settings">
+        <label>
+          <span>{t('newList.entries')}</span>
+          <textarea rows="6" bind:value={entries}></textarea>
+          <small>{t('newList.entriesHint')}</small>
+        </label>
+      </div>
+    {/if}
     <button type="button" class="more" aria-expanded={more} onclick={() => (more = !more)}>
       {t('newList.more')}
       {#if more}<IconChevronUp size={16} />{:else}<IconChevronDown size={16} />{/if}
@@ -150,6 +169,7 @@
     font-size: 13px;
     color: var(--muted);
   }
+  .settings textarea,
   .settings :global(select) {
     padding: 10px 12px;
     border: 1px solid var(--line);
@@ -157,6 +177,11 @@
     background: var(--bg);
     font-size: 15px;
     color: var(--ink);
+  }
+  .settings textarea {
+    resize: vertical;
+    font: inherit;
+    font-size: 16px;
   }
   .settings .pin {
     display: flex;

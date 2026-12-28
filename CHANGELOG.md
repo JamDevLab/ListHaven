@@ -4,6 +4,14 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- New list: paste entries as text, one per line, in any list type. Bullets and numbering are removed.
+- CSV import: choose which list type the new lists get.
+- Lists with groups can show everything in one order, for example a film series that mixes films and series (List settings, "Order and clean-up").
+
 ## [0.7.0] - 2026-12-28
 
 First public release. Versions 0.1 to 0.6 were development steps and were never published.

@@ -66,6 +66,8 @@ def test_columns_and_categories_have_an_id_and_maybe_a_name(shop, field):
 def test_photos_of_a_list_are_switched_with_true_or_false(shop):
     assert statuses(shop.push("bob", ch("lists", "l1", "photos", False))) == ["accepted"]
     assert reasons(shop.push("bob", ch("lists", "l1", "photos", "no", H2))) == ["invalid-value"]
+    assert statuses(shop.push("bob", ch("lists", "l1", "grouped", False))) == ["accepted"]
+    assert reasons(shop.push("bob", ch("lists", "l1", "grouped", "no", H2))) == ["invalid-value"]
 
 
 def test_reset_fields_of_a_list_are_validated(shop):

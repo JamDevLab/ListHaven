@@ -1,6 +1,6 @@
 // Import of CSV files: a project exported from Todoist, or any table with a title column.
 import { parseDue } from '../tasks/parseDue'
-import { MAX_TEXT, type ImportPlan, type PlannedTask } from './plan'
+import { MAX_TEXT, newTask, type ImportPlan, type PlannedTask } from './plan'
 
 /** Accepted headings, in lower case. */
 const HEADINGS = {
@@ -62,7 +62,6 @@ function readDate(text: string, now: Date): Pick<PlannedTask, 'dueDate' | 'dueTi
   return due?.title === 'x' ? { dueDate: due.date, ...(due.time && { dueTime: due.time }) } : null
 }
 
-const newTask = (key: number, title: string): PlannedTask => ({ key: String(key), parentKey: null, title: title.slice(0, MAX_TEXT), done: false, starred: false })
 const addNote = (task: PlannedTask, ...texts: string[]) => {
   const note = [task.note, ...texts].filter(Boolean).join('\n\n').slice(0, MAX_TEXT)
   if (note) task.note = note

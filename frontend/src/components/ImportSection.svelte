@@ -1,11 +1,12 @@
 <script lang="ts">
   // Options → Import: a Google Takeout Tasks.json or CSV files become new lists on this device (and sync from there).
   import { confirmDialog } from '../app/ask.svelte'
-  import { db, route, tasks } from '../app/app.svelte'
+  import { db, route, tasks, text } from '../app/app.svelte'
   import { LOCAL_USER } from '../db/db'
   import { t } from '../i18n/i18n'
   import { decodeCsv, parseCsvTasks } from '../import/csv'
   import { parseGoogleTasks } from '../import/googleTasks'
+  import { builtinListTypes } from '../listtypes/builtin'
   import { writePlan, type ImportPlan } from '../import/plan'
 
   const SOURCES = [
@@ -14,6 +15,7 @@
   ] as const
   type Source = (typeof SOURCES)[number]
 
+  let listType = $state('todo')
   let message = $state<{ source: string; text: string } | null>(null)
 
   async function pick(input: HTMLInputElement, { id, read }: Source) {
@@ -40,7 +42,7 @@
     })
     if (!ok) return
     // Opening the first imported list is the confirmation.
-    const listIds = await writePlan(db, { lists: plans.flatMap((p) => p.lists), report: plans[0].report }, LOCAL_USER)
+    const listIds = await writePlan(db, { lists: plans.flatMap((p) => p.lists) }, LOCAL_USER, id === 'csv' ? { listType } : {})
     await tasks.remindDue()
     if (listIds[0]) route.openList(listIds[0])
   }
@@ -53,6 +55,13 @@
       <!-- A real file input stays hidden; the button opens its picker, so it looks like the other buttons. -->
       <input type="file" accept={source.accept} multiple={source.id === 'csv'} hidden onchange={(e) => pick(e.currentTarget, source)} />
       <button class="btn" onclick={(e) => (e.currentTarget.previousElementSibling as HTMLInputElement).click()}>{t(`import.${source.id}`)}</button>
+      {#if source.id === 'csv'}
+        <label>{t('import.as')}
+          <select bind:value={listType}>
+            {#each builtinListTypes as lt (lt.id)}<option value={lt.id}>{text(lt.name)}</option>{/each}
+          </select>
+        </label>
+      {/if}
       <p class="hint">{t(`import.${source.id}Hint`)}</p>
       {#if message?.source === source.id}<p role="status">{message.text}</p>{/if}
     </div>
@@ -79,6 +88,23 @@
   .hint {
     font-size: 13px;
     color: var(--muted);
+  }
+  label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+    font-size: 16px;
+    color: var(--ink);
   }
   .btn {
     height: 36px;

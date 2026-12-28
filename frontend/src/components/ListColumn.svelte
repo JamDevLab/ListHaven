@@ -13,8 +13,9 @@
   import { membersOf, nameIn } from '../lists/memberNames.svelte'
   import { LOCAL_USER } from '../db/db'
   import { canEdit, listName, SHOPPING_MS } from '../lists/listStore'
-  import { arrangeTasks, DONE_COLUMN } from '../listtypes/arrange'
+  import { arrangeTasks, DONE_COLUMN, groupOf } from '../listtypes/arrange'
   import { resetEveryOf } from '../listtypes/reset'
+  import type { Task } from '../tasks/task'
   import { settings } from '../settings/settings.svelte'
   import { dragSort, type AwayTarget, type DropTarget } from './dragSort'
   import { claimSwipeHint, dismissSwipeHint } from './hint'
@@ -50,11 +51,16 @@
     return shoppingAt && Date.now() - shoppingAt < SHOPPING_MS && shoppingBy !== LOCAL_USER ? nameIn(members.current.get(listId), shoppingBy) : undefined
   })
   const starred = $derived(new Set(starredIds.current))
-  const arrangement = $derived(arrangeTasks(mine ? mineOf(items.current) : items.current, type, { sort, categoryOrder: entry?.list.categoryOrder }))
+  const arrangement = $derived(arrangeTasks(mine ? mineOf(items.current) : items.current, type, { sort, categoryOrder: entry?.list.categoryOrder, grouped: entry?.list.grouped }))
   // Indent attaches a task to the open task above it in its group, so the first one has nothing to attach to.
   const firstOpenIds = $derived(new Set(arrangement.sections.map((s) => s.tasks.find((n) => !n.task.done)?.task.id)))
   const openCount = $derived(arrangement.sections.reduce((n, s) => n + s.tasks.filter((x) => !x.task.done).length, 0))
   const groupField = $derived(type.fields.find((f) => f.key === type.groupBy))
+  /** Without groups the row itself says what its heading would have said. */
+  const groupName = (task: Task) => {
+    const group = entry?.list.grouped === false && !type.board ? groupOf(task, type) : null
+    return group === null ? undefined : optionText(groupField, group)
+  }
   const doneCount = $derived(items.current.filter((x) => x.done && !x.deleted).length)
   const resetEvery = $derived(resetEveryOf(entry?.list, type))
   $effect(() => {
@@ -185,6 +191,7 @@
         <TaskRow
           {node}
           {starred}
+          place={groupName(node.task)}
           {shopping}
           canIndent={canDrag}
           tags={entry?.list.tags}

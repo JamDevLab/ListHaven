@@ -65,7 +65,7 @@ export async function widgetData(day = localToday()): Promise<WidgetData> {
     language,
     lists: await Promise.all(
       entries.map(async (e) => {
-        const { sections } = arrangeTasks(await tasks.tasksOf(e.list.id), typeOf(e.list), { sort: e.member.viewSort, categoryOrder: e.list.categoryOrder })
+        const { sections } = arrangeTasks(await tasks.tasksOf(e.list.id), typeOf(e.list), { sort: e.member.viewSort, categoryOrder: e.list.categoryOrder, grouped: e.list.grouped })
         const shown = sections.flatMap((s) => s.tasks.map((n) => n.task))
         return {
           id: e.list.id,

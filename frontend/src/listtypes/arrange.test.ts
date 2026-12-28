@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { arrangeTasks, orderedOptions, type Arrangement } from './arrange'
-import { board, routine, shopping, todo } from './builtin'
+import { board, media, routine, shopping, todo } from './builtin'
 import type { Task } from '../tasks/task'
 
 function task(id: string, position: string, extra: Partial<Task> = {}): Task {
@@ -89,6 +89,12 @@ describe('category order', () => {
 })
 
 describe('arrangeTasks grouping', () => {
+  it('can show one order instead of groups, but not on a board', () => {
+    const tasks = [task('film', 'a1', { attrs: { kind: 'film' } }), task('series', 'a2', { attrs: { kind: 'series' } }), task('film2', 'a3', { attrs: { kind: 'film' } })]
+    expect(ids(arrangeTasks(tasks, media, { grouped: false })).sections).toEqual([[null, 'film', 'series', 'film2']])
+    expect(arrangeTasks([], media, { grouped: false }).sections).toEqual([])
+    expect(arrangeTasks(tasks, board, { grouped: false })).toEqual(arrangeTasks(tasks, board))
+  })
   it('groups by the list type field in option order, unknown or empty values last', () => {
     const tasks = [
       task('milk', 'a1', { attrs: { category: 'Milch & Käse' } }),

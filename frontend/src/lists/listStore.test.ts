@@ -93,7 +93,7 @@ describe('list store', () => {
 
   it('duplicates a list: subtasks under their copy, everything open, the original unchanged', async () => {
     const list = await lists.create({ name: 'Summer', listType: 'packing' })
-    await lists.setChoices(list.id, { resetEvery: 'weekly', photos: false })
+    await lists.setChoices(list.id, { resetEvery: 'weekly', photos: false, grouped: false })
     await lists.setIcon(list.id, 'tent')
     await lists.changeCategories(list.id, () => [{ id: 'Baby', name: 'Baby' }])
     await lists.changeTags(list.id, () => [{ id: 't', name: 'Beach', color: 'blue' }])
@@ -104,7 +104,7 @@ describe('list store', () => {
     await tasks.remove(gone.id)
     await tasks.setDone(bag.id, true)
     const copy = await lists.duplicate(list.id, 'Winter')
-    expect(copy).toMatchObject({ name: 'Winter', listType: 'packing', resetEvery: 'weekly', photos: false, icon: 'tent', categories: [{ id: 'Baby', name: 'Baby' }], tags: [{ id: 't', name: 'Beach' }] })
+    expect(copy).toMatchObject({ name: 'Winter', listType: 'packing', resetEvery: 'weekly', photos: false, grouped: false, icon: 'tent', categories: [{ id: 'Baby', name: 'Baby' }], tags: [{ id: 't', name: 'Beach' }] })
     const copied = await tasks.tasksOf(copy.id)
     const newBag = copied.find((t) => t.title === 'Bag')!
     expect(copied.map((t) => t.title).sort()).toEqual(['Bag', 'Zip'])

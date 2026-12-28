@@ -17,6 +17,17 @@
   </select>
 </label>
 
+{#if type.groupBy && !type.board}
+  <label>
+    <span>{t('listSettings.grouping')}</span>
+    <select value={choices.grouped === false ? 'one' : 'groups'} onchange={(e) => onchange({ grouped: e.currentTarget.value === 'groups' })}>
+      <option value="groups">{t('listSettings.inGroups')}</option>
+      <option value="one">{t('listSettings.oneOrder')}</option>
+    </select>
+    <small>{t('listSettings.groupingHint')}</small>
+  </label>
+{/if}
+
 <label>
   <span>{t('listSettings.autoDelete')}</span>
   <select

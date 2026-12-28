@@ -28,6 +28,8 @@ export interface View {
   sort?: 'own' | 'due' | 'title'
   /** The list's own group order (`lists.categoryOrder`); groups not in it follow in the type's order. */
   categoryOrder?: readonly string[]
+  /** `false` shows one group with everything (`lists.grouped`); a board keeps its columns. */
+  grouped?: boolean
 }
 
 // Fractional index keys sort by code point; localeCompare would break their order.
@@ -76,7 +78,7 @@ export function arrangeTasks(tasks: Task[], type: ListType, view: View = {}): Ar
     .filter((n) => !inPlace && n.task.done)
     .sort((a, b) => (b.task.doneAt ?? '').localeCompare(a.task.doneAt ?? ''))
 
-  return { sections: group(open, type, view.categoryOrder), done }
+  return { sections: view.grouped === false && !type.board ? (open.length ? [{ group: null, tasks: open }] : []) : group(open, type, view.categoryOrder), done }
 }
 
 /**

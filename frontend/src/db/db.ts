@@ -40,6 +40,8 @@ export interface List {
   resetEvery?: 'daily' | 'weekly' | 'off'
   /** `false`: no photos on its tasks. */
   photos?: boolean
+  /** `false`: one order of its own instead of groups (not on a board). */
+  grouped?: boolean
   /** Shopping: who said when (ms) that they are going shopping. */
   shoppingAt?: number
   shoppingBy?: string

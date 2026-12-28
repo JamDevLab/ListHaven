@@ -4,6 +4,14 @@
 
 Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Neu
+
+- Neue Liste: Einträge als Text einfügen, einer pro Zeile, bei jedem Listentyp. Aufzählungszeichen und Nummerierung werden entfernt.
+- CSV-Import: Du wählst, welchen Listentyp die neuen Listen bekommen.
+- Listen mit Gruppen können alles in einer Reihenfolge zeigen, zum Beispiel eine Filmreihe aus Filmen und Serien (Listeneinstellungen, „Reihenfolge und Aufräumen“).
+
 ## [0.7.0] - 2026-12-28
 
 Erste veröffentlichte Version. Die Versionen 0.1 bis 0.6 waren Entwicklungsschritte und wurden nie veröffentlicht.

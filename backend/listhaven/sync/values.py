@@ -100,6 +100,7 @@ CHECKS: dict[tuple[str, str], Check] = {
     ("lists", "shoppingAt"): _optional(_ms),
     ("lists", "shoppingBy"): _optional(_text),
     ("lists", "photos"): _optional(lambda v: isinstance(v, bool)),
+    ("lists", "grouped"): _optional(lambda v: isinstance(v, bool)),
     ("lists", "resetEvery"): lambda v: v in ("daily", "weekly", "off"),
     ("listMembers", "name"): _optional(_text),
     ("listMembers", "notify"): _optional(lambda v: isinstance(v, bool)),

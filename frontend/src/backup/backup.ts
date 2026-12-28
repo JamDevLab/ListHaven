@@ -91,7 +91,7 @@ const jpeg: Check = (v) => typeof v === 'string' && v.length <= 4e6 && v.length 
 const named: Check = (v) => Array.isArray(v) && v.every((x) => isObject(x) && text(x.id) && (x.name === undefined || text(x.name)))
 const LIST: Record<string, Check> = {
   id: text, name: text, listType: text, icon: text, addToTop: flag, extraFields: (v) => Array.isArray(v) && v.every((f) => isObject(f) && text(f.key) && text(f.kind) && isObject(f.label)),
-  deleteDoneAfterWeeks: number, categoryOrder: (v) => Array.isArray(v) && v.every(text), lastResetAt: Number.isSafeInteger as Check, resetEvery: oneOf('daily', 'weekly', 'off'), photos: flag,
+  deleteDoneAfterWeeks: number, categoryOrder: (v) => Array.isArray(v) && v.every(text), lastResetAt: Number.isSafeInteger as Check, resetEvery: oneOf('daily', 'weekly', 'off'), photos: flag, grouped: flag,
   tags: (v) => Array.isArray(v) && v.every((x) => isObject(x) && text(x.id) && text(x.name) && text(x.color)),
   columns: named, categories: named,
 }
