@@ -5,7 +5,8 @@
 
   const show = (el: HTMLElement) => {
     // Everything outside an open dialog is inert, so inside it is the only place where "Undo" can be tapped.
-    const top = [...document.querySelectorAll('dialog[open]:not([data-closing])')].at(-1)
+    // Svelte sets `inert` a moment before `data-closing`: a message in a window that leaves would go with it.
+    const top = [...document.querySelectorAll('dialog[open]:not([data-closing], [inert])')].at(-1)
     top?.append(el)
     el.showPopover()
     return () => el.remove()
