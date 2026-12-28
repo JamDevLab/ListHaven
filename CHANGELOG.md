@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- In a collection the photo comes first: large in the details of an entry, and right below the title when you add one. An entry with a photo no longer needs a title.
+
 ## [0.8.0] - 2026-12-28
 
 ### Added

@@ -5,6 +5,7 @@
   import { t } from '../i18n/i18n'
   import { shrink, type Photo } from '../photos/photo'
   import { isTouch } from './haptic'
+  import SharpPhoto from './SharpPhoto.svelte'
 
   interface Props {
     photo?: Photo
@@ -13,9 +14,11 @@
     readOnly?: boolean
     /** The list wants photos; without it one that is there can only be removed. */
     canAdd?: boolean
+    /** In a collection the photo is what matters: over the full width. */
+    large?: boolean
     onchange: (photo: Photo | undefined) => void
   }
-  let { photo, listId, title, readOnly = false, canAdd = true, onchange }: Props = $props()
+  let { photo, listId, title, readOnly = false, canAdd = true, large = false, onchange }: Props = $props()
 
   let picker = $state<HTMLInputElement>()
   let camera = $state<HTMLInputElement>()
@@ -39,9 +42,9 @@
   }
 </script>
 
-<div class="photo" role="group" aria-label={t('photo.title')}>
+<div class={["photo", { large }]} role="group" aria-label={t('photo.title')}>
   {#if photo}
-    <button type="button" class="thumb" aria-label={t('photo.open')} onclick={() => (ui.photo = { ...photo, listId, title })}><img src={photo.thumb} alt="" /></button>
+    <button type="button" class="thumb" aria-label={t('photo.open')} onclick={() => (ui.photo = { ...photo, listId, title })}>{#if large}<SharpPhoto {photo} {listId} />{:else}<img src={photo.thumb} alt="" />{/if}</button>
   {/if}
   {#if !readOnly && canAdd}
     <!-- `accept` and `capture` tell the browser what to offer: pictures, or the camera at once. -->
@@ -77,6 +80,14 @@
     height: 88px;
     border-radius: 12px;
     object-fit: cover;
+  }
+  .large .thumb {
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+  }
+  .large .btn {
+    flex: 1;
   }
   .btn {
     display: inline-flex;

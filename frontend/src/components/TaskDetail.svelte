@@ -125,6 +125,13 @@
       {#if parent.current}
         <button type="button" class="up" onclick={() => route.openTask(parent.current!.id)}><IconArrowUp size={14} />{parent.current.title}</button>
       {/if}
+      <!-- Outside the fieldset: a viewer may open the photo. -->
+      {#snippet photo()}
+        {#if (editable.current && list.current?.photos !== false) || photoOf(task)}
+          <div class="row photo">{#if !typeOf(list.current).photoTiles}<IconCamera size={22} />{/if}<PhotoPick large={typeOf(list.current).photoTiles} photo={photoOf(task)} listId={task.listId} title={task.title} readOnly={!editable.current} canAdd={list.current?.photos !== false} onchange={(p) => setAttr('photo', p)} /></div>
+        {/if}
+      {/snippet}
+      {#if typeOf(list.current).photoTiles}{@render photo()}{/if}
       <fieldset class="ro" disabled={!editable.current}>
       <div class="title">
         {#if list.current && typeOf(list.current).icons}
@@ -157,10 +164,7 @@
         </div>
       {/if}
       </fieldset>
-      <!-- Outside the fieldset: a viewer may open the photo. -->
-      {#if (editable.current && list.current?.photos !== false) || photoOf(task)}
-        <div class="row photo"><IconCamera size={22} /><PhotoPick photo={photoOf(task)} listId={task.listId} title={task.title} readOnly={!editable.current} canAdd={list.current?.photos !== false} onchange={(p) => setAttr('photo', p)} /></div>
-      {/if}
+      {#if !typeOf(list.current).photoTiles}{@render photo()}{/if}
 
       <!-- The due date is the reminder. Only another one shows here: from an older version, or a viewer's own (outside the fieldset). -->
       {#if !editable.current || reminder.current.own}

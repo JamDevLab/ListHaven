@@ -187,12 +187,15 @@
     pasting = lines
   }
 
+  /** In a collection a photo needs no title. */
+  const photoAlone = () => !!type.photoTiles && photosOn && !!attrs.photo
+
   let saving: Promise<unknown> = Promise.resolve()
   function submit(e: SubmitEvent) {
     e.preventDefault()
     const entry = title
     const said = spoken
-    if (!(said?.title ?? entry.trim()) || !list.current) return
+    if (!((said?.title ?? entry.trim()) || photoAlone()) || !list.current) return
     // Emptied before anything is saved: what is typed right after Enter is the next task.
     title = ''
     // One after the other: a second Enter waits, so the order stays and it does not get the date of the first.
@@ -201,7 +204,8 @@
   async function save(entry: string, said: typeof spoken) {
     if (!list.current) return
     const due = said ?? { title: entry.trim(), date: dueDate, time: dueTime, rrule }
-    let name = due.title
+    let name = due.title || (photoAlone() ? t('photo.title') : '')
+    if (!name) return // a second Enter: the photo went with the first
     // The list, and with it the type, can change while typing (share window): values of the other type stay out.
     const typed = Object.fromEntries(Object.entries(attrs).filter(([key]) => [...type.fields, ...fields].some((f) => f.key === key)))
     const chosenTags = tagsOf({ attrs }, list.current.tags).map((x) => x.id)
@@ -226,6 +230,7 @@
       if (id === null && !title) title = entry
     }
     if (id === null) return
+    attrs.photo = undefined
     if (said) void needReminders()
     if (starred) await tasks.setStar(id, true)
     if (onadded) return onadded()
@@ -239,6 +244,10 @@
     document.getElementById('add-title')?.focus()
   }
 </script>
+
+{#snippet photo()}
+  {#if photosOn}<PhotoPick large={type.photoTiles} photo={photoOf({ attrs })} {listId} {title} onchange={(p) => (attrs.photo = p)} />{/if}
+{/snippet}
 
 <Dialog title="{text(type.labels.newTask)} · {list.current?.name ?? ''}" {onclose} unsaved={() => entered() !== untouched} {tall}>
   <form onsubmit={submit}>
@@ -278,6 +287,8 @@
       </button>
       <button type="submit" class="send" aria-label={t('add.submit')}><IconArrowUp size={22} /></button>
     </div>
+
+    {#if type.photoTiles}{@render photo()}{/if}
 
     {#if spoken}
       <div class="spoken" transition:unfold>
@@ -338,7 +349,7 @@
           <span>{t('field.note')}</span>
           <textarea rows="3" bind:value={note}></textarea>
         </label>
-        {#if photosOn}<PhotoPick photo={photoOf({ attrs })} {listId} {title} onchange={(p) => (attrs.photo = p)} />{/if}
+        {#if !type.photoTiles}{@render photo()}{/if}
       </div>
     {/if}
   </form>

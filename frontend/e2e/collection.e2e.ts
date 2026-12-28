@@ -49,3 +49,23 @@ test('adding photos can be undone', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.locator('.photos .tile')).toHaveCount(0)
 })
+
+test('the photo comes first when adding an entry, and needs no title', async ({ page }) => {
+  await page.goto('/')
+  await newList(page, 'Collection')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Add entry' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add entry' })
+  await expect(dialog.getByRole('button', { name: 'More options' })).toHaveAttribute('aria-expanded', 'false')
+  await dialog.locator('input[type=file]').first().setInputFiles(await cameraPhoto(page))
+  await expect(dialog.getByRole('button', { name: 'Open photo' })).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: '../.tools/add.png' })
+  await dialog.getByRole('textbox', { name: 'Add entry' }).press('Enter')
+  await dialog.getByRole('textbox', { name: 'Add entry' }).press('Enter') // adds nothing more
+  await expect(page.locator('.photos .nm')).toHaveText(['Photo'])
+  await expect(dialog.getByRole('button', { name: 'Open photo' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.locator('.tile').getByRole('button', { name: 'Open details' }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Open photo' })).toBeVisible()
+  if (process.env.SHOTS) await page.waitForTimeout(700).then(() => page.screenshot({ path: '../.tools/detail.png' }))
+})
