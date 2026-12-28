@@ -87,7 +87,7 @@
   select {
     height: 30px;
     max-width: 200px;
-    padding: 0 8px;
+    padding: 0 12px 0 14px;
     border: 1px solid var(--line);
     border-radius: 15px;
     background: var(--bg);

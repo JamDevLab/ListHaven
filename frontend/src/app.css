@@ -321,6 +321,7 @@ h2 {
   }
   select {
     align-items: center;
+    line-height: normal !important; /* the inherited one is a fraction, and rounding lifts the text by a pixel */
     white-space: nowrap;
     cursor: pointer;
   }
@@ -351,6 +352,7 @@ h2 {
     min-height: 44px;
     padding: 8px 12px;
     border-radius: 10px;
+    line-height: 22px;
     white-space: normal;
   }
   option:checked {

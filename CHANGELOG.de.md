@@ -6,6 +6,10 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Behoben
+
+- Der Text in Dropdowns sitzt mittig.
+
 ### Geändert
 
 - In einer Sammlung steht das Foto vorn: groß in den Details eines Eintrags und beim Hinzufügen direkt unter dem Titel. Ein Eintrag mit Foto braucht keinen Titel mehr.
