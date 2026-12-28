@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
 ### Neu
 
 - Anmeldung über deinen eigenen OpenID-Connect-Anbieter (Authentik, Authelia, Keycloak und andere), im Browser und in der Android-App. Jeder verknüpft sein eigenes Konto; neue Personen kommen mit einer Einladung dazu, oder automatisch, wenn der Server das erlaubt. Passwörter funktionieren weiterhin.

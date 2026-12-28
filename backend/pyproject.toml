@@ -1,6 +1,6 @@
 [project]
 name = "listhaven"
-version = "0.7.0"
+version = "0.8.0"
 description = "ListHaven server: accounts and sync for the local-first todo and shopping list app"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12"

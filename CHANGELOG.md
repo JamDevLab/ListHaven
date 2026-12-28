@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
 ### Added
 
 - Sign in through your own OpenID Connect provider (Authentik, Authelia, Keycloak and others), in the browser and in the Android app. Everyone links their own account; new people come in with an invite, or automatically if the server allows it. Passwords keep working.

@@ -22,7 +22,7 @@ test('New list asks for name and type; Escape creates nothing, an empty name tak
   await page.goto('/')
   await page.getByRole('button', { name: 'New list' }).click()
   const dialog = page.getByRole('dialog', { name: 'New list' })
-  await expect(dialog.getByRole('radio')).toHaveCount(7)
+  await expect(dialog.getByRole('radio')).toHaveCount(8)
   await expect(dialog.getByRole('radio', { name: 'Task list' })).toBeChecked()
   await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeFocused()
   await page.keyboard.type('Never made')
