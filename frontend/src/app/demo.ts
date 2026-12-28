@@ -42,4 +42,54 @@ export async function fillDemo(): Promise<void> {
 
   await add(home.id, L('Bleed the radiators', 'Heizung entlüften'), { dueDate: day(1) })
   await add(home.id, L('Replace the hallway lamp', 'Lampe im Flur tauschen'), { dueDate: day(6) })
+
+  /** One list of another type; a row is [title, attributes, done]. */
+  const fill = async (name: string, listType: string, rows: [string, Record<string, unknown>?, boolean?][]) => {
+    const { id } = await lists.create({ name, listType })
+    for (const [title, attrs, isDone] of rows) {
+      const task = await add(id, title, attrs && { attrs })
+      if (isDone) await tasks.setDone(task.id, true)
+    }
+  }
+  await fill(L('Garden shed', 'Gartenhaus'), 'board', [
+    [L('Choose the paint', 'Farbe aussuchen'), { stage: 'open' }],
+    [L('Order roofing felt', 'Dachpappe bestellen'), { stage: 'open' }],
+    [L('Put up shelves', 'Regale aufbauen'), { stage: 'open' }],
+    [L('Lay the floor', 'Boden verlegen'), { stage: 'doing' }],
+    [L('Fit the window', 'Fenster einsetzen'), { stage: 'doing' }],
+    [L('Pour the foundation', 'Fundament gießen'), {}, true],
+    [L('Get the building permit', 'Genehmigung einholen'), {}, true],
+  ])
+  await fill(L('Morning routine', 'Morgenroutine'), 'routine', [
+    [L('Drink a glass of water', 'Ein Glas Wasser trinken'), {}, true],
+    [L('Stretch for 10 minutes', '10 Minuten dehnen'), {}, true],
+    [L('Water the plants', 'Blumen gießen')],
+    [L('Pack lunch', 'Brotdose packen')],
+    [L('Take vitamins', 'Vitamine nehmen')],
+  ])
+  await fill(L('Weekend trip', 'Wochenendtrip'), 'packing', [
+    [L('T-shirts', 'T-Shirts'), { category: 'clothes', quantity: 3 }],
+    [L('Rain jacket', 'Regenjacke'), { category: 'clothes' }],
+    [L('Toothbrush', 'Zahnbürste'), { category: 'toiletries' }],
+    [L('Sunscreen', 'Sonnencreme'), { category: 'toiletries' }],
+    [L('Train tickets', 'Zugtickets'), { category: 'documents' }],
+    [L('Charger', 'Ladegerät'), { category: 'electronics' }],
+    [L('Headphones', 'Kopfhörer'), { category: 'electronics' }],
+    [L('Plasters', 'Pflaster'), { category: 'medicine' }, true],
+  ])
+  await fill(L('Before a holiday', 'Vor dem Urlaub'), 'checklist', [
+    [L('Empty the fridge', 'Kühlschrank leeren'), {}, true],
+    [L('Take the rubbish out', 'Müll rausbringen'), {}, true],
+    [L('Turn the heating down', 'Heizung runterdrehen')],
+    [L('Close all windows', 'Alle Fenster schließen')],
+    [L('Give the neighbour a key', 'Schlüssel zu den Nachbarn bringen')],
+  ])
+  await fill(L('Books & films', 'Bücher & Filme'), 'media', [
+    [L('The Time Machine', 'Die Zeitmaschine'), { kind: 'book', status: 'started' }],
+    ['Frankenstein', { kind: 'book', status: 'planned' }],
+    ['Metropolis', { kind: 'film', status: 'planned' }],
+    ['Nosferatu', { kind: 'film', status: 'planned', rating: '4' }],
+    [L('A podcast about space', 'Ein Podcast über das Weltall'), { kind: 'podcast', status: 'started' }],
+    ['Dracula', { kind: 'book', rating: '5' }, true],
+  ])
 }

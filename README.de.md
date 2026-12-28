@@ -43,6 +43,24 @@ ListHaven ist eine App für Aufgaben und Einkaufslisten, die du selbst hostest. 
 - **Verbindungen:** CalDAV für Tasks.org und Thunderbird, REST-API mit Tokens, Server-Add-ons in Python, Import aus Google Tasks, Todoist und CSV-Dateien.
 - Deutsch und Englisch, hell und dunkel.
 
+## Listentypen in Bildern
+
+Ein Board im Browser:
+
+![Ein Board mit den Spalten Offen, In Arbeit und Erledigt](docs/screenshots/de/board-wide-light.png)
+
+Eine Routine, eine Packliste und eine Checkliste am Handy. Abgehakte Punkte einer Routine oder Checkliste bleiben an ihrem Platz, bis die Liste zurückgesetzt wird:
+
+<p align="center">
+  <img src="docs/screenshots/de/routine-narrow-dark.png" width="30%" alt="Eine Morgenroutine, zwei von fünf Schritten erledigt">
+  <img src="docs/screenshots/de/packing-narrow-dark.png" width="30%" alt="Eine Packliste, nach Kategorien sortiert">
+  <img src="docs/screenshots/de/checklist-narrow-dark.png" width="30%" alt="Eine Checkliste mit zwei abgehakten Punkten">
+</p>
+
+Eine Lese- und Watchliste, nach Art sortiert:
+
+![Eine Liste mit Büchern, Filmen und einem Podcast](docs/screenshots/de/media-wide-light.png)
+
 ## Datenschutz
 
 - Keine Werbung, kein Tracking, keine Analyse. Ohne Konto bleiben die Daten auf dem Gerät, mit Konto gehen sie nur an deinen eigenen Server.

@@ -29,6 +29,12 @@ async function shots(locale, names, take) {
     await page.getByText(names.shop, { exact: true }).first().click()
     await page.getByRole('heading', { name: names.shop }).waitFor()
     await take(page, `${dir}/shopping-${size}-${scheme}.png`)
+    for (const [file, list] of Object.entries(names[size])) {
+      if (size === 'narrow') await page.getByRole('button', { name: names.menu }).click()
+      await page.getByText(list, { exact: true }).first().click()
+      await page.getByRole('heading', { name: list }).waitFor()
+      await take(page, `${dir}/${file}-${size}-${scheme}.png`)
+    }
     if (size === 'narrow') {
       await page.getByRole('button', { name: names.menu }).click()
       await page.getByText(names.calendar, { exact: true }).first().click()
@@ -42,8 +48,8 @@ const take = async (page, path) => {
   await page.screenshot({ path })
 }
 try {
-  await shots('en-US', { tasks: 'Tasks', shop: 'Groceries', calendar: 'Calendar', menu: 'Show lists' }, take)
-  await shots('de-DE', { tasks: 'Aufgaben', shop: 'Einkauf', calendar: 'Kalender', menu: 'Listen anzeigen' }, take)
+  await shots('en-US', { tasks: 'Tasks', shop: 'Groceries', calendar: 'Calendar', menu: 'Show lists', wide: { board: 'Garden shed', media: 'Books & films' }, narrow: { routine: 'Morning routine', packing: 'Weekend trip', checklist: 'Before a holiday' } }, take)
+  await shots('de-DE', { tasks: 'Aufgaben', shop: 'Einkauf', calendar: 'Kalender', menu: 'Listen anzeigen', wide: { board: 'Gartenhaus', media: 'Bücher & Filme' }, narrow: { routine: 'Morgenroutine', packing: 'Wochenendtrip', checklist: 'Vor dem Urlaub' } }, take)
   // The browser's install dialog shows these (vite.config.ts).
   for (const [size, shot] of [['wide', 'wide-light'], ['narrow', 'narrow-dark']])
     copyFileSync(`${root}docs/screenshots/en/shopping-${shot}.png`, `${root}frontend/public/screenshot-${size}.png`)
