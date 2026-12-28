@@ -20,10 +20,12 @@
   import { dragSort, type AwayTarget, type DropTarget } from './dragSort'
   import { claimSwipeHint, dismissSwipeHint } from './hint'
   import { pageIn, menuPop, receive, rowFlip, send } from './motion'
+  import AddPhotos from './AddPhotos.svelte'
   import Board from './Board.svelte'
   import ListSettings from './ListSettings.svelte'
   import MoveDialog from './MoveDialog.svelte'
   import PasteInto from './PasteInto.svelte'
+  import PhotoTiles from './PhotoTiles.svelte'
   import ShoppingTiles from './ShoppingTiles.svelte'
   import TaskRow from './TaskRow.svelte'
 
@@ -104,7 +106,7 @@
     return () => io.disconnect()
   }
 
-  // Tiles view is remembered per list on this device (a JSON array of list ids).
+  // On this device: a JSON array of the lists not shown the way their type starts, so tiles for shopping and rows for a collection.
   const TILES_KEY = 'listhaven.tiles'
   const tileIds = (): string[] => {
     try {
@@ -115,12 +117,13 @@
     }
   }
   // Shell keys each column by list id, so the start value is read once on purpose.
-  let tiles = $state(untrack(() => tileIds().includes(listId)))
+  let switched = $state(untrack(() => tileIds().includes(listId)))
+  const tiles = $derived((shopping || !!type.photoTiles) && switched !== !!type.photoTiles)
   function toggleTiles() {
-    tiles = !tiles
+    switched = !switched
     try {
       const ids = tileIds().filter((id) => id !== listId)
-      localStorage.setItem(TILES_KEY, JSON.stringify(tiles ? [...ids, listId] : ids))
+      localStorage.setItem(TILES_KEY, JSON.stringify(switched ? [...ids, listId] : ids))
     } catch {
       // storage unavailable: the choice just lasts until reload
     }
@@ -183,7 +186,9 @@
 <svelte:window onclick={() => (menuOpen = false)} onkeydown={(e) => e.key === 'Escape' && (menuOpen ? (menuOpen = false) : !moving && (selected = null))} />
 
 {#snippet rows(nodes: typeof arrangement.done)}
-  {#if tiles && shopping && !selected}
+  {#if tiles && !selected && type.photoTiles}
+    <PhotoTiles {nodes} {starred} {readOnly} members={members.current.get(listId)} ondrop={canDrag ? dropTask : undefined} onaway={dropAway} />
+  {:else if tiles && !selected}
     <ShoppingTiles {nodes} {type} {starred} {readOnly} members={members.current.get(listId)} onaway={dropAway} />
   {:else}
     <ul>
@@ -248,7 +253,7 @@
     {#if isShared}
       <button class="ib" aria-pressed={mine} aria-label={t('list.mine')} title={t('list.mine')} onclick={() => void (mineOnly.delete(listId) || mineOnly.add(listId))}><IconUser size={18} /></button>
     {/if}
-    {#if shopping}
+    {#if shopping || type.photoTiles}
       <button
         class="ib"
         aria-label={t(tiles ? 'list.viewList' : 'list.viewTiles')}
@@ -319,9 +324,14 @@
       <button class="ib" aria-label={t('select.end')} onclick={() => (selected = null)}><IconX size={18} /></button>
     </div>
   {:else if !readOnly}
-    <button class="add wide" onclick={() => (ui.addFor = listId)} {@attach swipeLists}>
-      <IconPlus size={16} />{text(type.labels.newTask)}
-    </button>
+    <div class="addrow">
+      <button class="add wide" onclick={() => (ui.addFor = listId)} {@attach swipeLists}>
+        <IconPlus size={16} />{text(type.labels.newTask)}
+      </button>
+      {#if type.photoTiles && entry?.list.photos !== false}
+        <AddPhotos {listId} atTop={!!entry?.list.addToTop} own={mine ? { assignee: LOCAL_USER } : {}} />
+      {/if}
+    </div>
   {/if}
 
   <div class="body" class:swipes={swiping} bind:clientWidth={width}>
@@ -538,11 +548,17 @@
     background: var(--accent);
     border-color: var(--accent);
   }
+  .addrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 10px;
+  }
   .add {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 6px 0 10px;
     padding: 0 10px;
     height: 36px;
     border-radius: 9px;
@@ -681,10 +697,12 @@
       margin: 0;
     }
     /* The top bar shows the list name; the add button moves to the thumb. */
-    .add {
+    .addrow {
       order: 2;
-      height: 44px;
       margin: 6px 0 14px;
+    }
+    .add {
+      height: 44px;
       font-size: 16px;
     }
     .selbar {

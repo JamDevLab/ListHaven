@@ -48,8 +48,8 @@ const take = async (page, path) => {
   await page.screenshot({ path })
 }
 try {
-  await shots('en-US', { tasks: 'Tasks', shop: 'Groceries', calendar: 'Calendar', menu: 'Show lists', wide: { board: 'Garden shed', media: 'Books & films' }, narrow: { routine: 'Morning routine', packing: 'Weekend trip', checklist: 'Before a holiday' } }, take)
-  await shots('de-DE', { tasks: 'Aufgaben', shop: 'Einkauf', calendar: 'Kalender', menu: 'Listen anzeigen', wide: { board: 'Gartenhaus', media: 'Bücher & Filme' }, narrow: { routine: 'Morgenroutine', packing: 'Wochenendtrip', checklist: 'Vor dem Urlaub' } }, take)
+  await shots('en-US', { tasks: 'Tasks', shop: 'Groceries', calendar: 'Calendar', menu: 'Show lists', wide: { board: 'Garden shed', media: 'Books & films', collection: 'Places to go' }, narrow: { routine: 'Morning routine', packing: 'Weekend trip', checklist: 'Before a holiday' } }, take)
+  await shots('de-DE', { tasks: 'Aufgaben', shop: 'Einkauf', calendar: 'Kalender', menu: 'Listen anzeigen', wide: { board: 'Gartenhaus', media: 'Bücher & Filme', collection: 'Ausflugsziele' }, narrow: { routine: 'Morgenroutine', packing: 'Wochenendtrip', checklist: 'Vor dem Urlaub' } }, take)
   // The window in the social preview (make-social.mjs): the board, dark and sharp when shown small.
   const board = await browser.newPage({ locale: 'en-US', colorScheme: 'dark', viewport: { width: 960, height: 660 }, deviceScaleFactor: 2 })
   await board.goto('http://127.0.0.1:5199/?demo')

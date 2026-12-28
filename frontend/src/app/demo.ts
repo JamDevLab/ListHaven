@@ -1,10 +1,35 @@
 // Dev only: `npm run dev` + `?demo` fills a fresh database with sample tasks for screenshots.
 import { language } from '../i18n/i18n'
 import { addTag } from '../lists/tags'
-import { db, lists, tasks } from './app.svelte'
+import { shrink } from '../photos/photo'
+import { db, lists, photos, tasks } from './app.svelte'
 
 const L = (en: string, de: string) => (language === 'de' ? de : en)
 const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toLocaleDateString('sv') // YYYY-MM-DD, local
+
+/** A drawn landscape: sun, sky and three rows of hills. */
+async function landscape(hue: number, hills: number, seed: number): Promise<Blob> {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 900, height: 900 })
+  const c = canvas.getContext('2d')!
+  const sky = c.createLinearGradient(0, 0, 0, 700)
+  sky.addColorStop(0, `hsl(${hue} 65% 62%)`)
+  sky.addColorStop(1, `hsl(${hue + 40} 85% 86%)`)
+  c.fillStyle = sky
+  c.fillRect(0, 0, 900, 900)
+  c.fillStyle = `hsl(${hue + 45} 95% 94%)`
+  c.beginPath()
+  c.arc(200 + ((seed * 190) % 520), 270, 70, 0, 7)
+  c.fill()
+  for (let row = 0; row < 3; row++) {
+    c.fillStyle = `hsl(${hills + row * 8} 34% ${52 - row * 14}%)`
+    c.beginPath()
+    c.moveTo(0, 900)
+    for (let x = 0; x <= 900; x += 10) c.lineTo(x, 470 + row * 130 + Math.sin(x / (150 - row * 25) + seed * 2 + row) * (75 - row * 18))
+    c.lineTo(900, 900)
+    c.fill()
+  }
+  return new Promise((done) => canvas.toBlob((blob) => done(blob!), 'image/jpeg'))
+}
 
 export async function fillDemo(): Promise<void> {
   if ((await db.lists.count()) > 0) return
@@ -92,4 +117,7 @@ export async function fillDemo(): Promise<void> {
     [L('A podcast about space', 'Ein Podcast über das Weltall'), { kind: 'podcast', status: 'started' }],
     ['Dracula', { kind: 'book', rating: '5' }, true],
   ])
+  const trips = await lists.create({ name: L('Places to go', 'Ausflugsziele'), listType: 'collection' })
+  const places: [string, number, number][] = [[L('Lake at sunrise', 'See am Morgen'), 20, 195], [L('Green valley', 'Grünes Tal'), 190, 105], [L('Evening ridge', 'Abend am Kamm'), 330, 255], [L('Blue mountains', 'Blaue Berge'), 215, 210], [L('Autumn hills', 'Herbsthügel'), 35, 22], [L('Heath in bloom', 'Blühende Heide'), 290, 305], [L('Coast path', 'Küstenweg'), 180, 150], [L('Desert dunes', 'Dünen'), 10, 38]]
+  for (const [i, [title, hue, hills]] of places.entries()) await add(trips.id, title, { attrs: { photo: await photos.add(await shrink(await landscape(hue, hills, i + 1))) } })
 }

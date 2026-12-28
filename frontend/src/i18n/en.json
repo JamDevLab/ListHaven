@@ -746,5 +746,7 @@
   "account.error.notLinked": "No account here is linked with this sign-in. Sign in with your password and link it under Options → Account & sync, or ask the admin for an invite.",
   "account.error.linkTaken": "This sign-in is already linked with another account.",
   "account.error.oidcFailed": "The sign-in did not work or took too long. Please try again.",
-  "account.error.oidcDown": "The sign-in provider cannot be reached. Sign in with your password or try again later."
+  "account.error.oidcDown": "The sign-in provider cannot be reached. Sign in with your password or try again later.",
+  "photos.add": "Add photos",
+  "photos.skipped": "Left out, because they cannot be opened as photos: {n}"
 }

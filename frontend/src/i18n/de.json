@@ -746,5 +746,7 @@
   "account.error.notLinked": "Mit dieser Anmeldung ist hier kein Konto verknüpft. Melde dich mit deinem Passwort an und verknüpfe es unter Optionen → Konto & Sync, oder bitte den Admin um eine Einladung.",
   "account.error.linkTaken": "Diese Anmeldung ist schon mit einem anderen Konto verknüpft.",
   "account.error.oidcFailed": "Die Anmeldung hat nicht geklappt oder zu lange gedauert. Versuch es bitte noch einmal.",
-  "account.error.oidcDown": "Der Anmeldedienst ist nicht erreichbar. Melde dich mit deinem Passwort an oder versuch es später noch einmal."
+  "account.error.oidcDown": "Der Anmeldedienst ist nicht erreichbar. Melde dich mit deinem Passwort an oder versuch es später noch einmal.",
+  "photos.add": "Fotos hinzufügen",
+  "photos.skipped": "Ausgelassen, weil sie sich nicht als Foto öffnen lassen: {n}"
 }

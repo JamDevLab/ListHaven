@@ -29,7 +29,7 @@ ListHaven is an app for tasks and shopping lists that you host yourself. Every d
 ## Features
 
 - **Offline first:** add, tick and edit without a network. Changes on several devices are merged field by field; the last change wins.
-- **List types:** todo, shopping, checklist, routine, packing and reading/watch lists, and a board with up to six columns that you name yourself (To do, In progress and Done to start with). Routines uncheck themselves daily or weekly.
+- **List types:** todo, shopping, checklist, routine, packing and reading/watch lists, a collection that shows its entries as photo tiles, and a board with up to six columns that you name yourself (To do, In progress and Done to start with). Routines uncheck themselves daily or weekly.
 - **Shopping:** quantities read from the text ("1½ kg flour"), icons, your own categories in the order of your store, suggestions from what you bought before.
 - **Tasks:** subtasks, notes, a photo, stars, due dates with time, repeat. A date in the title is recognized ("Dentist tomorrow at 4pm"). In a shared list, a task can be assigned to one person, and Today shows only what is yours or nobody's. Sort by dragging, move tasks to another list. Coloured tags per list.
 - **Across all lists:** Today shows what is overdue, due today and due in the next 7 days. Search finds titles and notes, also offline, and can be narrowed to a list or to tags.
@@ -47,7 +47,7 @@ ListHaven is an app for tasks and shopping lists that you host yourself. Every d
 ## List types in pictures
 
 <details>
-<summary>Show pictures: board, routine, packing list, checklist, reading and watch list</summary>
+<summary>Show pictures: board, routine, packing list, checklist, reading and watch list, collection</summary>
 
 A board in the browser:
 
@@ -64,6 +64,10 @@ A routine, a packing list and a checklist on a phone. Ticked steps of a routine 
 A reading and watch list, grouped by kind:
 
 ![A list with books, films and a podcast](docs/screenshots/en/media-wide-light.png)
+
+A collection. You can add several photos at once:
+
+![A collection of places, shown as photo tiles](docs/screenshots/en/collection-wide-light.png)
 
 </details>
 

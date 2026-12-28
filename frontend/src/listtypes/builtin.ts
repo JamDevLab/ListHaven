@@ -122,6 +122,14 @@ export const media: ListType = {
   doneLabel: { en: 'Seen / read ({n})', de: 'Gesehen / gelesen ({n})' },
 }
 
+export const collection: ListType = {
+  id: 'collection',
+  name: { en: 'Collection', de: 'Sammlung' },
+  labels: { task: { en: 'Entry', de: 'Eintrag' }, newTask: { en: 'Add entry', de: 'Eintrag hinzufügen' } },
+  fields: [],
+  photoTiles: true,
+}
+
 export const board: ListType = {
   id: 'board',
   name: { en: 'Board', de: 'Board' },
@@ -132,4 +140,4 @@ export const board: ListType = {
   doneLabel: { en: 'Done', de: 'Erledigt' },
 }
 
-export const builtinListTypes: ListType[] = [todo, shopping, checklist, routine, packing, media, board]
+export const builtinListTypes: ListType[] = [todo, shopping, checklist, routine, packing, media, collection, board]

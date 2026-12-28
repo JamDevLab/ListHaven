@@ -3,8 +3,8 @@ import { board, builtinListTypes, media, packing } from './builtin'
 import { validateListType } from './listTypes'
 
 describe('built-in list types', () => {
-  it('are todo, shopping, checklist, routine, packing, media and board', () => {
-    expect(builtinListTypes.map((t) => t.id)).toEqual(['todo', 'shopping', 'checklist', 'routine', 'packing', 'media', 'board'])
+  it('are todo, shopping, checklist, routine, packing, media, collection and board', () => {
+    expect(builtinListTypes.map((t) => t.id)).toEqual(['todo', 'shopping', 'checklist', 'routine', 'packing', 'media', 'collection', 'board'])
   })
 
   it.each(builtinListTypes)('$id is a valid definition', (type) => {

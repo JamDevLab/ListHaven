@@ -241,6 +241,20 @@ h2 {
 [data-drop='after']::after {
   bottom: -1px;
 }
+[data-drop-across]:is([data-drop='before'], [data-drop='after'])::after {
+  top: 4px;
+  bottom: 4px;
+  left: auto;
+  right: auto;
+  width: 2px;
+  height: auto;
+}
+[data-drop-across][data-drop='before']::after {
+  left: -5px;
+}
+[data-drop-across][data-drop='after']::after {
+  right: -5px;
+}
 
 /* What is being dragged, beside the pointer while it is over another list. */
 .drag-label {

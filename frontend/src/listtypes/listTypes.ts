@@ -31,6 +31,8 @@ export interface ListType {
   groupBy?: string
   /** Shows the groups and the done tasks as columns, also empty ones. Tasks without a group are in the first. */
   board?: boolean
+  /** Shows the tasks as tiles with their photo, and several photos can be added at once. */
+  photoTiles?: boolean
   /** The add dialog completes names and offers often bought items from the list's own history. */
   suggestions?: boolean
   /** Module "reset": done tasks become open again, by hand (`manual`) or when the day / week changes. */

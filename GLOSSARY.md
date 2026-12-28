@@ -10,7 +10,7 @@ _Avoid_: Item, Todo, Entry, Article
 
 **List**:
 A named, ordered collection of tasks with exactly one list type.
-_Avoid_: Project, Board, Collection
+_Avoid_: Project
 
 **Subtask**:
 A task placed under another task. For now a subtask cannot have subtasks of its own.
@@ -23,6 +23,10 @@ _Avoid_: Category, Template
 **Board**:
 A list type that shows its tasks in columns, at first to do, in progress and done. A board is one list, not several.
 _Avoid_: Kanban, Project
+
+**Collection**:
+A list type that shows its tasks as tiles with their photo.
+_Avoid_: Gallery, Album
 
 **Column**:
 The place of a task on a board. Every task on a board is in exactly one column; a done task is in the last one. The members name the columns and choose how many there are.

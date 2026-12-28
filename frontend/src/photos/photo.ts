@@ -23,6 +23,14 @@ export const photoOf = (task: Partial<Pick<Task, 'attrs'>>): Photo | undefined =
 
 export class NoPicture extends Error {}
 
+/** A title for a photo from the name of its file; empty when that is only what a camera or phone calls it. */
+export function titleOfFile(name: string): string {
+  const title = name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_\s]+/g, ' ').trim().slice(0, 200)
+  const words = title.replace(/\b(img|dsc[nf]?|pxl|mvimg|image|photo|foto|bild|screenshot|whatsapp|signal|wa|at|um|jpe?g)(?!\p{L})/giu, '')
+  // What is left of a camera's name is numbers, or the hexadecimal digits of a random id.
+  return /\p{L}{2}/u.test(words.replace(/\b[0-9a-f-]*\d[0-9a-f-]*\b/gi, '')) ? title : ''
+}
+
 /** The picture with a way to draw a part of it at another size; `done` frees its memory. */
 async function open(file: Blob) {
   // SVG is a document that can hold scripts, not a photo.

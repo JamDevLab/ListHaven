@@ -25,6 +25,12 @@ const SCROLL_STEP = 14 // px per frame right at the edge
 /** Subtasks lie inside a task that can be dragged too; a task is dropped on tasks only. */
 const nested = (el: HTMLElement) => !!el.parentElement?.closest('[data-drag-item]')
 
+/** Before or after `item`: by its upper and lower half, in a grid (`data-drop-across`) by its left and right one. */
+const placeAt = (item: HTMLElement, x: number, y: number) => {
+  const r = item.getBoundingClientRect()
+  return ('dropAcross' in item.dataset ? x < r.left + r.width / 2 : y < r.top + r.height / 2) ? 'before' : 'after'
+}
+
 /** The nearest ancestor that scrolls vertically. */
 function scroller(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
@@ -176,8 +182,7 @@ export const dragSort =
       let item = under!.closest<HTMLElement>('[data-drop-id]')
       while (item && nested(item)) item = item.parentElement!.closest<HTMLElement>('[data-drop-id]')
       if (item && item !== list && list.contains(item)) {
-        const r = item.getBoundingClientRect()
-        const place = y < r.top + r.height / 2 ? 'before' : 'after'
+        const place = placeAt(item, x, y)
         awayTarget.next = { id: item.dataset.dropId!, place }
         mark(item, place)
       } else mark(awayTarget.group ? group : list, 'into')
@@ -195,8 +200,7 @@ export const dragSort =
         target = null // back where it came from
         mark(null)
       } else if (item) {
-        const r = item.getBoundingClientRect()
-        const place = y < r.top + r.height / 2 ? 'before' : 'after'
+        const place = placeAt(item, x, y)
         target = { id: item.dataset.dropId!, place }
         mark(item, place)
       } else if (group && group.closest(within) === scope) {

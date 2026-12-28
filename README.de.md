@@ -29,7 +29,7 @@ ListHaven ist eine App für Aufgaben und Einkaufslisten, die du selbst hostest. 
 ## Funktionen
 
 - **Offline zuerst:** ohne Netz hinzufügen, abhaken und bearbeiten. Änderungen mehrerer Geräte werden Feld für Feld zusammengeführt; die letzte Änderung gewinnt.
-- **Listentypen:** Aufgaben, Einkauf, Checkliste, Routine, Packliste, Lese-/Watchliste und ein Board mit bis zu sechs Spalten, die du selbst benennst (am Anfang Offen, In Arbeit und Erledigt). Routinen setzen sich täglich oder wöchentlich selbst zurück.
+- **Listentypen:** Aufgaben, Einkauf, Checkliste, Routine, Packliste, Lese-/Watchliste, eine Sammlung mit Fotokacheln und ein Board mit bis zu sechs Spalten, die du selbst benennst (am Anfang Offen, In Arbeit und Erledigt). Routinen setzen sich täglich oder wöchentlich selbst zurück.
 - **Einkaufen:** Mengen direkt aus dem Text („1½ kg Mehl“), Symbole, eigene Kategorien in der Reihenfolge deines Ladens, Vorschläge aus früheren Einkäufen.
 - **Aufgaben:** Unteraufgaben, Notizen, ein Foto, Sterne, Fälligkeit mit Uhrzeit, Wiederholung. Ein Datum im Titel wird erkannt („Zahnarzt morgen 16 Uhr“). In einer geteilten Liste lässt sich eine Aufgabe einer Person zuweisen; „Heute“ zeigt nur, was dir oder niemandem gehört. Sortieren durch Ziehen, Verschieben in andere Listen. Farbige Tags pro Liste.
 - **Über alle Listen:** „Heute“ zeigt Überfälliges, Heutiges und die nächsten 7 Tage. Die Suche findet Titel und Notizen, auch offline, und lässt sich auf eine Liste oder auf Tags eingrenzen.
@@ -47,7 +47,7 @@ ListHaven ist eine App für Aufgaben und Einkaufslisten, die du selbst hostest. 
 ## Listentypen in Bildern
 
 <details>
-<summary>Bilder zeigen: Board, Routine, Packliste, Checkliste, Lese- und Watchliste</summary>
+<summary>Bilder zeigen: Board, Routine, Packliste, Checkliste, Lese- und Watchliste, Sammlung</summary>
 
 Ein Board im Browser:
 
@@ -64,6 +64,10 @@ Eine Routine, eine Packliste und eine Checkliste am Handy. Abgehakte Punkte eine
 Eine Lese- und Watchliste, nach Art sortiert:
 
 ![Eine Liste mit Büchern, Filmen und einem Podcast](docs/screenshots/de/media-wide-light.png)
+
+Eine Sammlung. Du kannst mehrere Fotos auf einmal hinzufügen:
+
+![Eine Sammlung von Ausflugszielen als Fotokacheln](docs/screenshots/de/collection-wide-light.png)
 
 </details>
 
