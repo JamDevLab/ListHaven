@@ -1,7 +1,7 @@
 // Renders the GitHub social preview (1280x640) to docs/social-preview.png in the JamDevLab house style:
 // left column icon, name, tagline, subline and footer; right side the real product (see CONFIG.variant).
-// Usage: node tools/make-social.mjs [--variant phones|watches|window|terminal|icon] [--out file.png]
-// Needs Chrome/Chromium/Edge (set CHROME=<path> if not found), no npm packages: the page is rendered in
+// Usage: node tools/make-social.mjs [--variant mixed|phones|watches|window|terminal|icon] [--out file.png]
+// Needs Chrome/Chromium/Edge (set CHROME=<path> if not found), no npm packages except the fonts (npm ci in frontend): the page is rendered in
 // headless Chrome over the DevTools protocol (CDP) and all images are embedded as data: URIs.
 // Upload: GitHub repo > Settings > General > Social preview.
 import fs from 'node:fs';
@@ -18,10 +18,13 @@ const CONFIG = {
   foot: ['AGPL-3.0-or-later', 'Self-hosted', 'Local-first'],  // shown after "Open source ·"
   icon: 'docs/icon.svg',
   colors: { bg: '#12151c', text: '#e8ebf4', accent: '#93a5ff', muted: '#949cb0', frame: '#39415a' },
+  // mixed: a window with two phones in front (web app and mobile) | fonts: files embedded for name and text
   // phones: 1-3 phone screenshots, centre first | watches: 1-3 round watch screenshots, centre first
   // window: one screenshot in a window frame
   // terminal: text file shown in a terminal | icon: big icon and chips, only if there is nothing to show
-  variant: 'phones',
+  variant: 'mixed',
+  mixed: { window: 'docs/screenshots/en/board-social-dark.png', phones: ['docs/screenshots/en/tasks-narrow-dark.png', 'docs/screenshots/en/shopping-narrow-dark.png'] },
+  fonts: { name: 'frontend/node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2', text: 'frontend/node_modules/@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2' },
   phones: ['docs/screenshots/en/shopping-narrow-dark.png', 'docs/screenshots/en/tasks-narrow-dark.png', 'docs/screenshots/en/calendar-narrow-dark.png'],
   watches: ['docs/screenshots/en/1.png', 'docs/screenshots/en/2.png', 'docs/screenshots/en/3.png'],
   window: { image: 'docs/screenshots/en/shopping-wide-light.png', title: 'ListHaven' },
@@ -41,10 +44,10 @@ const BROWSERS = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromi
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
 const browser = BROWSERS.find((b) => b && fs.existsSync(b));
 if (!browser) { console.error('No Chrome/Chromium/Edge found (set the CHROME environment variable).'); process.exit(1); }
-if (!['phones', 'watches', 'window', 'terminal', 'icon'].includes(variant)) { console.error(`Unknown variant: ${variant}`); process.exit(1); }
+if (!['mixed', 'phones', 'watches', 'window', 'terminal', 'icon'].includes(variant)) { console.error(`Unknown variant: ${variant}`); process.exit(1); }
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const dataUri = (file) => {
   const full = path.join(ROOT, file);
   if (!fs.existsSync(full)) { console.error(`Missing file: ${file}`); process.exit(1); }
@@ -53,6 +56,9 @@ const dataUri = (file) => {
 const c = CONFIG.colors;
 
 const right = {
+  mixed: () => `<div class="win large"><div class="bar"><i></i><i></i><i></i><span>${esc(CONFIG.name)}</span></div>
+    <img class="winshot" src="${dataUri(CONFIG.mixed.window)}"></div>` +
+    CONFIG.mixed.phones.map((s, i) => `<div class="phone small" style="left:${862 + i * 198}px;top:250px"><img src="${dataUri(s)}"></div>`).join(''),
   phones() {
     const shots = CONFIG.phones.slice(0, 3);
     // Positions for 1, 2 or 3 phones; the first screenshot is always in front.
@@ -82,12 +88,14 @@ const right = {
 };
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Name;src:url(${dataUri(CONFIG.fonts.name)});font-weight:300 700}
+@font-face{font-family:Text;src:url(${dataUri(CONFIG.fonts.text)});font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1280px;height:640px;overflow:hidden}
-body{font-family:"Noto Sans","DejaVu Sans",sans-serif;color:${c.text};position:relative;background:${c.bg}}
-.left{position:absolute;overflow:hidden;left:64px;top:30px;bottom:80px;width:560px;display:flex;flex-direction:column;justify-content:center}
+body{font-family:Text,"Noto Sans","DejaVu Sans",sans-serif;color:${c.text};position:relative;background:${c.bg}}
+.left{position:absolute;overflow:hidden;left:64px;top:30px;bottom:80px;width:510px;display:flex;flex-direction:column;justify-content:center}
 .icon{width:140px;height:140px;border-radius:32px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-h1{font-size:${CONFIG.nameSize ?? (CONFIG.name.length > 18 ? 64 : 80)}px;font-weight:800;letter-spacing:-2px;line-height:1;margin-top:36px}
+h1{font-size:${CONFIG.nameSize ?? (CONFIG.name.length > 18 ? 64 : 80)}px;font-family:Name,Text,sans-serif;font-weight:600;letter-spacing:-1px;line-height:1;margin-top:36px}
 .tag{font-size:38px;font-weight:600;color:${c.accent};margin-top:16px;line-height:1.2}
 .sub{font-size:23px;line-height:1.45;color:${c.muted};margin-top:22px;max-width:540px}
 .foot{position:absolute;left:64px;bottom:40px;font-size:19px;color:${c.muted};letter-spacing:.3px}
@@ -95,11 +103,13 @@ h1{font-size:${CONFIG.nameSize ?? (CONFIG.name.length > 18 ? 64 : 80)}px;font-we
 .phone{position:absolute;width:226px;height:458px;border-radius:26px;border:3px solid ${c.frame};background:${c.bg};
   overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone.small{width:184px;height:373px;border-radius:22px}
 .watch{position:absolute;border-radius:50%;border:10px solid ${c.frame};background:#000;overflow:hidden;
   box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .watch img{width:100%;height:100%;object-fit:cover}
 .win{position:absolute;left:660px;top:90px;width:572px;height:460px;border-radius:14px;border:2px solid ${c.frame};
   background:${c.bg};overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.win.large{left:610px;top:40px;width:640px;height:474px}
 .bar{height:34px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:rgba(255,255,255,.05);
   border-bottom:1px solid ${c.frame}}
 .bar i{width:12px;height:12px;border-radius:50%;background:${c.frame}}

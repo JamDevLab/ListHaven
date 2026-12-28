@@ -50,6 +50,12 @@ const take = async (page, path) => {
 try {
   await shots('en-US', { tasks: 'Tasks', shop: 'Groceries', calendar: 'Calendar', menu: 'Show lists', wide: { board: 'Garden shed', media: 'Books & films' }, narrow: { routine: 'Morning routine', packing: 'Weekend trip', checklist: 'Before a holiday' } }, take)
   await shots('de-DE', { tasks: 'Aufgaben', shop: 'Einkauf', calendar: 'Kalender', menu: 'Listen anzeigen', wide: { board: 'Gartenhaus', media: 'Bücher & Filme' }, narrow: { routine: 'Morgenroutine', packing: 'Wochenendtrip', checklist: 'Vor dem Urlaub' } }, take)
+  // The window in the social preview (make-social.mjs): the board, dark and sharp when shown small.
+  const board = await browser.newPage({ locale: 'en-US', colorScheme: 'dark', viewport: { width: 960, height: 660 }, deviceScaleFactor: 2 })
+  await board.goto('http://127.0.0.1:5199/?demo')
+  await board.getByText('Garden shed', { exact: true }).first().click()
+  await board.getByRole('heading', { name: 'Garden shed' }).waitFor()
+  await take(board, `${root}docs/screenshots/en/board-social-dark.png`)
   // The browser's install dialog shows these (vite.config.ts).
   for (const [size, shot] of [['wide', 'wide-light'], ['narrow', 'narrow-dark']])
     copyFileSync(`${root}docs/screenshots/en/shopping-${shot}.png`, `${root}frontend/public/screenshot-${size}.png`)
