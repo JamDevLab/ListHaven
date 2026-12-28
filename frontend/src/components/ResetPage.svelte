@@ -5,6 +5,7 @@
   import { ApiError } from '../account/api'
   import { route } from '../app/app.svelte'
   import { language, t } from '../i18n/i18n'
+  import PasswordField from './PasswordField.svelte'
 
   let { token }: { token: string } = $props()
 
@@ -56,7 +57,7 @@
       <form onsubmit={submit}>
         <!-- Read only, but there: password managers save the password under this name. -->
         <label>{t('account.handle')}<input value={info.handle} autocomplete="username" readonly /></label>
-        <label>{t('security.new')}<input type="password" bind:value={password} autocomplete="new-password" minlength="8" required /></label>
+        <PasswordField label={t('security.new')} bind:value={password} autocomplete="new-password" minlength={8} required />
         <button class="btn" disabled={busy}>{t('reset.submit')}</button>
       </form>
     {:else if info === undefined}

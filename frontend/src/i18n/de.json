@@ -218,6 +218,7 @@
   "account.handle": "Name",
   "account.displayName": "Anzeigename",
   "account.password": "Passwort",
+  "account.showPassword": "Passwort anzeigen",
   "account.setup": "Konto anlegen",
   "account.signIn": "Anmelden",
   "account.signOut": "Abmelden",

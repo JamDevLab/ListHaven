@@ -7,6 +7,7 @@
   import { language, t } from '../i18n/i18n'
   import { localToday } from '../tasks/recurrence'
   import { megabytes } from './format'
+  import PasswordField from './PasswordField.svelte'
 
   let { overview, reload }: { overview: ServerOverview; reload: () => Promise<unknown> } = $props()
 
@@ -73,7 +74,7 @@
           {#each overview.backups as b (b.name)}<option value={b.name}>{when(b.createdAt)} ({megabytes(b.bytes)})</option>{/each}
         </select>
       </label>
-      <label>{t('admin.password')}<input type="password" bind:value={password} autocomplete="current-password" required /></label>
+      <PasswordField label={t('admin.password')} bind:value={password} autocomplete="current-password" required />
       <button class="btn" disabled={busy}>{t('admin.backupSave')}</button>
     </form>
   {/if}
@@ -114,7 +115,6 @@
     font-size: 13px;
     color: var(--muted);
   }
-  input,
   select {
     height: 36px;
     min-width: 0;

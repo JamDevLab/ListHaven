@@ -4,6 +4,7 @@
   import { ApiError } from '../account/api'
   import { sync } from '../app/app.svelte'
   import { t } from '../i18n/i18n'
+  import PasswordField from './PasswordField.svelte'
 
   /** The saved topic address; the sign-in belongs to its server. */
   let { url }: { url: string } = $props()
@@ -54,10 +55,10 @@
         </select>
       </label>
       {#if kind === 'token'}
-        <label><span>{t('ntfy.token')}</span><input type="password" bind:value={token} placeholder="tk_…" autocomplete="off" maxlength="256" required /></label>
+        <PasswordField label={t('ntfy.token')} bind:value={token} placeholder="tk_…" autocomplete="off" maxlength={256} required />
       {:else}
         <label><span>{t('ntfy.user')}</span><input bind:value={user} autocomplete="off" autocapitalize="none" maxlength="128" pattern="[^:]+" required /></label>
-        <label><span>{t('ntfy.passwordField')}</span><input type="password" bind:value={password} autocomplete="new-password" maxlength="256" required /></label>
+        <PasswordField label={t('ntfy.passwordField')} bind:value={password} autocomplete="new-password" maxlength={256} required />
       {/if}
       <div class="btns">
         <button class="btn" disabled={busy}>{t('ntfy.save')}</button>
@@ -84,10 +85,10 @@
   }
   label {
     display: grid;
-    gap: 6px;
+    gap: 4px;
   }
   label span {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
   }
   input,

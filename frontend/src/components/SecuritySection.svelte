@@ -6,6 +6,7 @@
   import { confirmDialog, promptDialog } from '../app/ask.svelte'
   import { IconPencil } from '../icons/ui'
   import { language, t } from '../i18n/i18n'
+  import PasswordField from './PasswordField.svelte'
 
   const acct = $derived(accountState())
   let sessions = $state<Session[]>([])
@@ -80,8 +81,8 @@
     <form onsubmit={change}>
       <!-- Not shown: tells password managers which account the new password belongs to. -->
       <input hidden autocomplete="username" value={acct.me.handle} readonly />
-      <label>{t('security.current')}<input type="password" bind:value={current} autocomplete="current-password" required /></label>
-      <label>{t('security.new')}<input type="password" bind:value={next} autocomplete="new-password" minlength="8" required /></label>
+      <PasswordField label={t('security.current')} bind:value={current} autocomplete="current-password" required />
+      <PasswordField label={t('security.new')} bind:value={next} autocomplete="new-password" minlength={8} required />
       <button class="btn" disabled={busy}>{t('security.change')}</button>
     </form>
     <p class="hint">{t('security.changeHint')}</p>
@@ -147,16 +148,6 @@
     gap: 10px;
     max-width: 400px;
     margin-top: 12px;
-  }
-  label {
-    display: grid;
-    gap: 4px;
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 10px;
-  }
-  form label {
-    margin-top: 0;
   }
   input {
     height: 36px;

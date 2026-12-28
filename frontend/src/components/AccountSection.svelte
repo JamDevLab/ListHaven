@@ -8,6 +8,7 @@
   import { language, t } from '../i18n/i18n'
   import Avatar from './Avatar.svelte'
   import AvatarDialog from './AvatarDialog.svelte'
+  import PasswordField from './PasswordField.svelte'
 
   const acct = $derived(accountState())
   let picturing = $state(false)
@@ -67,14 +68,14 @@
       <label>{t('account.setupCode')}<input bind:value={code} autocomplete="off" required /></label>
       <label>{t('account.handle')}<input bind:value={handle} autocomplete="username" autocapitalize="none" required /></label>
       <label>{t('account.displayName')}<input bind:value={displayName} autocomplete="name" required /></label>
-      <label>{t('account.password')}<input type="password" bind:value={password} autocomplete="new-password" minlength="8" required /></label>
+      <PasswordField label={t('account.password')} bind:value={password} autocomplete="new-password" minlength={8} required />
       {#if error}<p class="err" role="alert">{t(`account.error.${error}`)}</p>{/if}
       <button class="btn" disabled={busy}>{t('account.setup')}</button>
     </form>
   {:else if acct.kind === 'signedOut'}
     <form onsubmit={(e) => submit(e, () => account.login({ handle, password }))}>
       <label>{t('account.handle')}<input bind:value={handle} autocomplete="username" autocapitalize="none" required /></label>
-      <label>{t('account.password')}<input type="password" bind:value={password} autocomplete="current-password" required /></label>
+      <PasswordField label={t('account.password')} bind:value={password} autocomplete="current-password" required />
       {#if error}<p class="err" role="alert">{t(`account.error.${error}`)}</p>{/if}
       <button class="btn" disabled={busy}>{t('account.signIn')}</button>
     </form>

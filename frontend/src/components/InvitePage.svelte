@@ -5,6 +5,7 @@
   import type { FormError } from '../account/account'
   import { route } from '../app/app.svelte'
   import { language, t } from '../i18n/i18n'
+  import PasswordField from './PasswordField.svelte'
 
   let { token }: { token: string } = $props()
 
@@ -46,7 +47,7 @@
       <form onsubmit={submit}>
         <label>{t('account.handle')}<input bind:value={handle} autocomplete="username" autocapitalize="none" required /></label>
         <label>{t('account.displayName')}<input bind:value={displayName} autocomplete="name" required /></label>
-        <label>{t('account.password')}<input type="password" bind:value={password} autocomplete="new-password" minlength="8" required /></label>
+        <PasswordField label={t('account.password')} bind:value={password} autocomplete="new-password" minlength={8} required />
         {#if error}<p class="err" role="alert">{t(`account.error.${error}`)}</p>{/if}
         <button class="btn" disabled={busy}>{t('invite.submit')}</button>
       </form>

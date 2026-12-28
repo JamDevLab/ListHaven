@@ -48,6 +48,8 @@ import {
   mdiDotsHorizontal,
   mdiDumbbell,
   mdiEmailOutline,
+  mdiEyeOffOutline,
+  mdiEyeOutline,
   mdiFileTreeOutline,
   mdiFlagOutline,
   mdiFolderMoveOutline,
@@ -163,6 +165,8 @@ export const IconDeviceGamepad2 = /* @__PURE__ */ icon(mdiGamepadVariantOutline)
 export const IconDots = /* @__PURE__ */ icon(mdiDotsHorizontal)
 export const IconDroplet = /* @__PURE__ */ icon(mdiWaterOutline)
 export const IconExternalLink = /* @__PURE__ */ icon(mdiOpenInNew)
+export const IconEye = /* @__PURE__ */ icon(mdiEyeOutline)
+export const IconEyeOff = /* @__PURE__ */ icon(mdiEyeOffOutline)
 export const IconFlag = /* @__PURE__ */ icon(mdiFlagOutline)
 export const IconFolderPlus = /* @__PURE__ */ icon(mdiFolderPlusOutline)
 export const IconHand = /* @__PURE__ */ icon(mdiHandBackRightOutline)

@@ -3,6 +3,7 @@
   import { asking, type Question } from '../app/ask.svelte'
   import { t } from '../i18n/i18n'
   import Dialog from './Dialog.svelte'
+  import PasswordField from './PasswordField.svelte'
 </script>
 
 {#if asking.current}
@@ -24,10 +25,12 @@
       }}
     >
       {#if q.message}<p>{q.message}</p>{/if}
-      {#if q.input}
+      {#if q.input?.password}
+        <div class="password"><PasswordField label={q.input.label} name="answer" value={q.input.value} data-autofocus autocomplete="current-password" /></div>
+      {:else if q.input}
         <label>
           <span>{q.input.label}</span>
-          <input name="answer" type={q.input.password ? 'password' : 'text'} value={q.input.value} data-autofocus autocomplete={q.input.password ? 'current-password' : 'off'} />
+          <input name="answer" value={q.input.value} data-autofocus autocomplete="off" />
         </label>
       {/if}
     </form>
@@ -53,8 +56,14 @@
     font-size: 13px;
     color: var(--muted);
   }
-  p + label {
+  p + label,
+  p + .password {
     margin-top: 12px;
+  }
+  .password {
+    --password-height: 42px;
+    --password-bg: var(--tile);
+    --password-font: 15px;
   }
   input {
     padding: 10px 12px;
