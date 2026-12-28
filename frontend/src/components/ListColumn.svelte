@@ -604,6 +604,12 @@
       outline-offset: -2px; /* outside it would be cut off at the edge */
     }
   }
+  @media (max-width: 899px) {
+    :global(:root[data-app]) .body {
+      scrollbar-gutter: stable;
+      padding-right: 10px; /* 14px with the scrollbar, so it takes no room from the rows */
+    }
+  }
   .body.swipes {
     padding-bottom: 0;
   }

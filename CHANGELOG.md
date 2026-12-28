@@ -22,6 +22,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Text typed right after Enter in the add window was sometimes lost.
 - After indenting a task it sometimes could not be opened until the page was reloaded.
 - Opening the menu of a task right after setting a date could show the date window again.
+- Android app: it could close right after opening when Android had ended its page in the background to free memory. It now loads the page again.
+- Android app: long lists and options show a scrollbar.
 
 ### Changed
 

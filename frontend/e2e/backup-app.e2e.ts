@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { chromium, expect, test, type Page } from '@playwright/test'
 
 // The Android app's side of the automatic backup: the built app at the app's own origin, with a stand-in for the native plugin.
 async function openApp(page: Page, folder?: string, broken = false) {
@@ -77,4 +77,28 @@ test('app: the daily backup runs at the start, and a failed one is reported', as
   await openApp(next, 'Backups', true)
   await next.getByRole('dialog').getByRole('button', { name: 'Open options' }).click()
   await expect(next.getByRole('region', { name: 'Backup' })).toContainText('no backup yet')
+})
+
+test('app: a long list shows a scrollbar that takes no room from the rows', async () => {
+  const { channel, baseURL } = test.info().project.use
+  const browser = await chromium.launch({ channel, ignoreDefaultArgs: ['--hide-scrollbars'] })
+  try {
+    const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 640 }, locale: 'en-US', isMobile: true, hasTouch: true })
+    await openApp(page)
+    await page.getByRole('button', { name: 'Add task' }).click()
+    const title = page.getByRole('dialog').getByRole('textbox', { name: 'Add task' })
+    for (let i = 1; i <= 25; i++) {
+      await title.fill(`Task ${i}`)
+      await title.press('Enter')
+    }
+    await expect(page.locator('.col .row')).toHaveCount(25)
+    const { bar, right, left } = await page.locator('.col > .body').evaluate((body: HTMLElement) => {
+      const row = body.querySelector('.row')!.getBoundingClientRect()
+      return { bar: body.offsetWidth - body.clientWidth, left: row.left, right: body.offsetWidth - row.right }
+    })
+    expect(bar).toBe(4)
+    expect(right).toBe(left)
+  } finally {
+    await browser.close()
+  }
 })

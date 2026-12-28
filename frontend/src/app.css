@@ -193,6 +193,17 @@ h2 {
   }
 }
 
+/* Android draws no scrollbars inside an app's page. */
+:root[data-app] ::-webkit-scrollbar {
+  width: 4px;
+  height: 0;
+}
+:root[data-app] ::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 2px;
+  background: var(--ring);
+}
+
 /* Native controls (date pickers) follow a chosen theme too. */
 :root[data-theme='light'] {
   color-scheme: light;

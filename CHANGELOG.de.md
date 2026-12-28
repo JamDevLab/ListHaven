@@ -22,6 +22,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Text, den man im Fenster zum Hinzufügen direkt nach Enter tippte, ging manchmal verloren.
 - Nach dem Einrücken ließ sich eine Aufgabe manchmal erst nach dem Neuladen der Seite wieder öffnen.
 - Wer direkt nach dem Setzen eines Datums das Menü einer Aufgabe öffnete, sah manchmal noch einmal das Datumsfenster.
+- Android-App: Sie konnte sich direkt nach dem Öffnen schließen, wenn Android ihre Seite im Hintergrund beendet hatte, um Speicher freizugeben. Jetzt lädt sie die Seite neu.
+- Android-App: Lange Listen und die Optionen zeigen einen Scrollbalken.
 
 ### Geändert
 

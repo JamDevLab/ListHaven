@@ -26,6 +26,7 @@ export async function start() {
   void photos.tidy()
   followKeyboard()
   document.addEventListener('touchstart', () => {}, { passive: true }) // Safari on the iPhone shows :active only with a listener
+  if (isApp()) document.documentElement.dataset.app = '' // for app.css
   mount(App, { target: document.getElementById('app')! })
   watchForUpdates()
   if (isApp()) {
