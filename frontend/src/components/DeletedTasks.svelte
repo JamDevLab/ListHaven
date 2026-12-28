@@ -4,6 +4,7 @@
   import { live } from '../app/live.svelte'
   import { language, t } from '../i18n/i18n'
   import type { Task } from '../tasks/task'
+  import { unfold } from './motion'
 
   let { listId }: { listId: string } = $props()
 
@@ -15,7 +16,7 @@
 {#if gone.current.length}
   <ul>
     {#each gone.current.slice(0, LIMIT) as task (task.id)}
-      <li>
+      <li out:unfold>
         <span>{task.title}{#if task.doneAt}<small>{t('detail.doneOn', { date: day(task.doneAt) })}</small>{/if}</span>
         <button type="button" aria-label={t('trash.restoreTask', { title: task.title })} onclick={() => tasks.restoreDeleted(task.id)}>{t('trash.restore')}</button>
       </li>

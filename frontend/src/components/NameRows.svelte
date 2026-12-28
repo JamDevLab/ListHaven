@@ -2,6 +2,7 @@
   // Rows of names in the list settings (columns of a board, categories of a shopping list): rename, sort, delete, add.
   import { IconArrowDown, IconArrowUp, IconPlus, IconX } from '../icons/ui'
   import { t } from '../i18n/i18n'
+  import { glide, unfold } from './motion'
 
   interface Row {
     id: string
@@ -43,7 +44,7 @@
   <small>{hint}</small>
   <ol>
     {#each rows as row, i (row.id)}
-      <li>
+      <li animate:glide transition:unfold>
         <input aria-label={words.name} value={row.label} maxlength="40" autocomplete="off" onchange={(e) => rename(row, e.currentTarget)} />
         {#if !row.fixed}
           <button type="button" aria-label={t('listSettings.moveUp', { name: row.label })} disabled={i === 0} onclick={() => onmove(i, -1)}><IconArrowUp size={16} /></button>

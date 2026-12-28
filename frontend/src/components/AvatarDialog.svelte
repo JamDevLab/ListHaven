@@ -8,6 +8,7 @@
   import { avatarImage } from '../photos/photo'
   import Avatar from './Avatar.svelte'
   import Dialog from './Dialog.svelte'
+  import { popIn, unfold } from './motion'
 
   let { person, own = false, save, onclose }: { person: Person; own?: boolean; save: (avatar: Picture) => Promise<unknown>; onclose: () => void } = $props()
 
@@ -52,23 +53,23 @@
         <!-- `accept` tells the browser to offer pictures only. -->
         <input bind:this={picker} type="file" accept="image/*" hidden onchange={(e) => pick(e.currentTarget)} />
         <button type="button" class="btn" onclick={() => picker?.click()}>{t(image ? 'photo.replace' : 'avatar.choose')}</button>
-        {#if image}<button type="button" class="btn" onclick={() => (image = undefined)}>{t('photo.remove')}</button>{/if}
+        {#if image}<button type="button" class="btn" in:popIn onclick={() => (image = undefined)}>{t('photo.remove')}</button>{/if}
       </div>
     </div>
     {#if !image}
-      <div class="colors" role="group" aria-label={t('avatar.color')}>
+      <div class="colors" transition:unfold role="group" aria-label={t('avatar.color')}>
         {#each TAG_COLORS as c (c)}
           <button type="button" class="swatch" data-color={c} aria-label={t(`tags.${c}`)} title={t(`tags.${c}`)} aria-pressed={color === c} onclick={() => (color = c)}></button>
         {/each}
       </div>
-      <label>
+      <label transition:unfold>
         {t('avatar.letters')}
         <input bind:value={letters} placeholder={initials(person.displayName)} maxlength="16" autocomplete="off" />
         <small>{t('avatar.lettersHint')}</small>
       </label>
     {/if}
     <small>{t(own ? 'avatar.hint' : 'avatar.hintOf')}</small>
-    {#if error}<p role="alert">{error}</p>{/if}
+    {#if error}<p role="alert" transition:unfold>{error}</p>{/if}
     <button class="btn save" disabled={busy}>{t('dialog.save')}</button>
   </form>
 </Dialog>

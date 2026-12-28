@@ -258,7 +258,7 @@
         <button type="button" class="tool" aria-label={t('add.noDate')} title={t('add.noDate')} onclick={() => (refused = spoken.found)}><IconX size={16} /></button>
       </div>
     {/if}
-    {#if already}<p class="already" role="status">{t('add.onList', { name: already })}</p>{/if}
+    {#if already}<p class="already" role="status" transition:unfold>{t('add.onList', { name: already })}</p>{/if}
 
     {#if chips.length}
       <div class="chips" role="group" aria-label={t('add.often')}>

@@ -50,6 +50,8 @@ export const tilePop = (node: Element) => scale(node, { start: 0.8, duration: is
 
 /** Parts of a window that open and close: more fields, the weekdays, a recognized date. */
 export const unfold = (node: Element) => slide(node, { duration: ms(DURATION) })
+/** `animate:` for the rows of a window: they glide when one is moved, added or deleted. */
+export const glide = (node: Element, rects: { from: DOMRect; to: DOMRect }) => flip(node, rects, { duration: ms(DURATION) })
 /** A small button that appears once there is something to clear. */
 export const popIn = (node: Element) => scale(node, { start: 0.5, duration: ms(150) })
 /** The next (1) or previous (-1) page of something, such as a month. */

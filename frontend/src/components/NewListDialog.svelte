@@ -15,6 +15,7 @@
   import IconPicker from './IconPicker.svelte'
   import PasteDialog from './PasteDialog.svelte'
   import TidyFields from './TidyFields.svelte'
+  import { unfold } from './motion'
 
   let { onclose, oncreated }: { onclose: () => void; oncreated: (listId: string) => void } = $props()
 
@@ -78,7 +79,7 @@
       {#if more}<IconChevronUp size={16} />{:else}<IconChevronDown size={16} />{/if}
     </button>
     {#if more}
-      <div class="settings">
+      <div class="settings" transition:unfold>
         <GroupSelect value={groupId} onchange={(id) => (groupId = id)} />
         <TidyFields {type} {choices} onchange={(change) => Object.assign(choices, change)} />
         <!-- Only narrow screens show pinned lists (Shell.svelte). -->
@@ -231,9 +232,14 @@
     background: var(--bg);
     font-size: 14px;
     cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  .type:active {
+    background: var(--hover);
   }
   .type :global(svg) {
     flex: none;
+    transition: color 0.2s;
     color: var(--muted);
   }
   @media (hover: hover) {

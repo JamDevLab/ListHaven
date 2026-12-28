@@ -8,6 +8,7 @@
   import Avatar from './Avatar.svelte'
   import { route, sync, webAddress } from '../app/app.svelte'
   import { language, t } from '../i18n/i18n'
+  import { unfold } from './motion'
 
   let { listId, listName, isOwner, memberCount }: { listId: string; listName: string; isOwner: boolean; memberCount?: number } = $props()
 
@@ -119,7 +120,7 @@
       {#if links.length}
         <ul>
           {#each links as l (l.id)}
-            <li>
+            <li out:unfold>
               <span class="who">
                 <span>{t(`role.${l.role}`)}</span>
                 <small>
@@ -152,14 +153,14 @@
       </div>
       {#if account.openRegistration}<small class="hint">{t('members.signUpsHint')}</small>{/if}
       {#if created}
-        <div class="link">
+        <div class="link" transition:unfold>
           <input readonly value={created.link} bind:this={linkInput} onfocus={(e) => e.currentTarget.select()} aria-label={t('members.link')} />
           <button class="btn" onclick={copy}>{copied ? t('account.copied') : t('account.copy')}</button>
           {#if 'share' in navigator}<button class="btn" onclick={share}>{t('members.share')}</button>{/if}
         </div>
       {/if}
     {/if}
-    {#if error}<p class="err" role="alert">{error}</p>{/if}
+    {#if error}<p class="err" role="alert" transition:unfold>{error}</p>{/if}
   {/if}
 </section>
 

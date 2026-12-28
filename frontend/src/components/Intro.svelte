@@ -5,6 +5,7 @@
   import { IconArrowDown, IconBell, IconCalendarDue, IconChecklist, IconCloudCheck, IconHand, IconKeyboard, IconLayoutColumns, IconPlus, IconSettings, IconSwap, IconX } from '../icons/ui'
   import { t } from '../i18n/i18n'
   import Dialog from './Dialog.svelte'
+  import { turnIn } from './motion'
 
   let { at }: { at: number } = $props()
 
@@ -30,33 +31,42 @@
   const page = $derived(PAGES[n])
   const last = $derived(n === PAGES.length - 1)
   const close = () => setIntro(null)
+  let by = $state(0)
+  function go(step: number) {
+    by = step
+    setIntro(n + step)
+  }
 </script>
 
 <Dialog title={t(page.title)} onclose={close} float width={460}>
   {#snippet actions()}<button class="icon" onclick={close} aria-label={t('dialog.close')}><IconX size={20} /></button>{/snippet}
   <div class="page" aria-live="polite">
-    {#if n === 0}<img src="/favicon.svg" alt="" width="72" height="72" />{/if}
-    <ul>
-      {#each page.rows as [Icon, text] (text)}
-        <li><span class="pic"><Icon size={20} /></span><span>{t(text)}</span></li>
-      {/each}
-    </ul>
-    {#if last}
-      <div class="links">
-        <button class="btn" onclick={() => route.openSettings('reminders')}>{t('intro.openReminders')}</button>
-        <button class="btn" onclick={() => route.openSettings('account')}>{t('intro.openAccount')}</button>
+    {#key n}
+      <div in:turnIn={{ by }}>
+        {#if n === 0}<img src="/favicon.svg" alt="" width="72" height="72" />{/if}
+        <ul>
+          {#each page.rows as [Icon, text] (text)}
+            <li><span class="pic"><Icon size={20} /></span><span>{t(text)}</span></li>
+          {/each}
+        </ul>
+        {#if last}
+          <div class="links">
+            <button class="btn" onclick={() => route.openSettings('reminders')}>{t('intro.openReminders')}</button>
+            <button class="btn" onclick={() => route.openSettings('account')}>{t('intro.openAccount')}</button>
+          </div>
+        {/if}
       </div>
-    {/if}
+    {/key}
   </div>
   {#snippet footer()}
     <div class="foot">
       <span class="step">{t('intro.step', { n: n + 1, of: PAGES.length })}</span>
       {#if n > 0}
-        <button class="btn" onclick={() => setIntro(n - 1)}>{t('dialog.back')}</button>
+        <button class="btn" onclick={() => go(-1)}>{t('dialog.back')}</button>
       {:else}
         <button class="btn" onclick={close}>{t('intro.skip')}</button>
       {/if}
-      <button class="btn go" data-autofocus onclick={() => setIntro(last ? null : n + 1)}>{t(last ? 'intro.start' : 'intro.next')}</button>
+      <button class="btn go" data-autofocus onclick={() => (last ? close() : go(1))}>{t(last ? 'intro.start' : 'intro.next')}</button>
     </div>
   {/snippet}
 </Dialog>
@@ -65,6 +75,7 @@
   /* As high as the highest page, so the buttons stay where they are. */
   .page {
     min-height: 264px;
+    overflow-x: clip;
   }
   img {
     display: block;

@@ -10,7 +10,7 @@
   import { DIAL_HOURS, DIAL_MINUTES, dialPosition, dialValue, type DialPart } from './dial'
   import Dialog from './Dialog.svelte'
   import { buzz, isTouch } from './haptic'
-  import { ms } from './motion'
+  import { ms, unfold } from './motion'
 
   let { value, after, onpick, onclose }: { value: string; /** Only later times can be chosen. */ after?: string; onpick: (time: string) => void; onclose: () => void } = $props()
 
@@ -131,7 +131,7 @@
       <span>:</span>
       {@render number('minute', t('time.minute'))}
     </div>
-    {#if late}<p role="status">{t('time.past')}</p>{/if}
+    {#if late}<p role="status" transition:unfold>{t('time.past')}</p>{/if}
     <div class="dial" aria-hidden="true" {@attach dial}>
       <svg viewBox="-1 -1 2 2">
         <line x2={hand.x} y2={hand.y} />

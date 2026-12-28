@@ -7,6 +7,7 @@
   import { EDITABLE_FIELDS, readTaskJson } from '../tasks/taskJson'
   import type { Task } from '../tasks/task'
   import Dialog from './Dialog.svelte'
+  import { unfold } from './motion'
 
   let { task, readOnly, onclose }: { task: Task; readOnly: boolean; onclose: () => void } = $props()
 
@@ -28,7 +29,7 @@
 
 <Dialog page title={t('developer.json')} {onclose} width={560}>
   <textarea rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={t('developer.json')} readonly={readOnly} bind:value={raw} oninput={() => (error = '')}></textarea>
-  {#if error}<p class="err" role="alert">{error}</p>{/if}
+  {#if error}<p class="err" role="alert" transition:unfold>{error}</p>{/if}
   {#if !readOnly}<p class="hint">{t('developer.jsonHint', { fields: EDITABLE_FIELDS.join(', ') })}</p>
   {:else if !mayEditJson()}<p class="hint">{t('developer.adminOnly')}</p>{/if}
   {#snippet footer()}

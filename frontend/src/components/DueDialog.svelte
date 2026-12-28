@@ -9,7 +9,7 @@
   import { quickDates } from './dates'
   import Dialog from './Dialog.svelte'
   import { repeatLabel } from './format'
-  import { popIn, turnIn } from './motion'
+  import { popIn, turnIn, unfold } from './motion'
   import RepeatDialog from './RepeatDialog.svelte'
   import TimeDialog from './TimeDialog.svelte'
 
@@ -95,7 +95,7 @@
       <button type="button" class="set tap" aria-label={time ? `${t('field.dueTime')}: ${time}` : undefined} onclick={() => (clock = true)}>{time || t('time.set')}</button>
       {#if time}<button type="button" class="turn" in:popIn aria-label={t('time.clear')} onclick={() => (time = '')}><IconX size={18} /></button>{/if}
     </div>
-    {#if late}<p role="status">{t('time.past')}</p>{/if}
+    {#if late}<p role="status" transition:unfold>{t('time.past')}</p>{/if}
     {#if repeat}
       <div class="line tapline">
         <IconRepeat size={22} />

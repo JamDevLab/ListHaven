@@ -5,6 +5,7 @@
   import { confirmDialog } from '../app/ask.svelte'
   import { t } from '../i18n/i18n'
   import { addTag, TAG_COLORS, type Tag } from '../lists/tags'
+  import { unfold } from './motion'
 
   let { listId, tags }: { listId: string; tags: Tag[] } = $props()
 
@@ -39,14 +40,14 @@
   {#if tags.length}
     <ul>
       {#each tags as tag (tag.id)}
-        <li>
+        <li transition:unfold>
           <div class="row">
             <button type="button" class="swatch" data-color={tag.color} aria-label={t('tags.color', { name: tag.name })} aria-expanded={coloring === tag.id} onclick={() => (coloring = coloring === tag.id ? null : tag.id)}></button>
             <input aria-label={t('tags.name')} value={tag.name} maxlength="40" autocomplete="off" onchange={(e) => rename(tag, e.currentTarget)} />
             <button type="button" class="icon" aria-label={t('tags.deleteTag', { name: tag.name })} onclick={() => remove(tag)}><IconX size={16} /></button>
           </div>
           {#if coloring === tag.id}
-            <div class="colors" role="group" aria-label={t('tags.color', { name: tag.name })}>
+            <div class="colors" transition:unfold role="group" aria-label={t('tags.color', { name: tag.name })}>
               {#each TAG_COLORS as color (color)}
                 <button type="button" class="swatch" data-color={color} aria-label={t(`tags.${color}`)} title={t(`tags.${color}`)} aria-pressed={tag.color === color} onclick={() => ((coloring = null), change(tag.id, { color }))}></button>
               {/each}

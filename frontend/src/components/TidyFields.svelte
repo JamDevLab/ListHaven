@@ -3,6 +3,7 @@
   import { t } from '../i18n/i18n'
   import type { ListChoices } from '../lists/listStore'
   import type { ListType } from '../listtypes/listTypes'
+  import { unfold } from './motion'
 
   let { type, choices, onchange }: { type: ListType; choices: Omit<ListChoices, 'icon'>; onchange: (change: Partial<ListChoices>) => void } = $props()
 
@@ -18,7 +19,7 @@
 </label>
 
 {#if type.groupBy && !type.board}
-  <label>
+  <label transition:unfold>
     <span>{t('listSettings.grouping')}</span>
     <select value={choices.grouped === false ? 'one' : 'groups'} onchange={(e) => onchange({ grouped: e.currentTarget.value === 'groups' })}>
       <option value="groups">{t('listSettings.inGroups')}</option>
@@ -41,7 +42,7 @@
 </label>
 
 {#if type.reset && type.reset !== 'manual'}
-  <label>
+  <label transition:unfold>
     <span>{t('listSettings.resetEvery')}</span>
     <select value={choices.resetEvery ?? type.reset} onchange={(e) => onchange({ resetEvery: e.currentTarget.value as 'daily' | 'weekly' | 'off' })}>
       <option value="daily">{t('listSettings.daily')}</option>
