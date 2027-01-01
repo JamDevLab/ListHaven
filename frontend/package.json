@@ -19,7 +19,7 @@
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.8",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.12",
     "fake-indexeddb": "^6.2.8",
     "svelte": "^5.57.3",
     "svelte-check": "^4.8.2",
